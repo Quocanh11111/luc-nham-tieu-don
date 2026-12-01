@@ -3,7 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lục Nhâm Tiểu Độn v3.5 — Bấm Độn, Lịch Vạn Niên &amp; Prompt Engine</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f1117%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22188%22%20fill%3D%22none%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22132%22%20fill%3D%22none%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2214%2010%22%20opacity%3D%220.55%22/%3E%3Cg%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22256%22%20y1%3D%2254%22%20x2%3D%22256%22%20y2%3D%22458%22/%3E%3Cline%20x1%3D%2254%22%20y1%3D%22256%22%20x2%3D%22458%22%20y2%3D%22256%22/%3E%3Cline%20x1%3D%22113%22%20y1%3D%22113%22%20x2%3D%22399%22%20y2%3D%22399%22/%3E%3Cline%20x1%3D%22399%22%20y1%3D%22113%22%20x2%3D%22113%22%20y2%3D%22399%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2246%22%20fill%3D%22%23181c26%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2216%22%20fill%3D%22%23e5b55c%22/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f1117%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22188%22%20fill%3D%22none%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22132%22%20fill%3D%22none%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2214%2010%22%20opacity%3D%220.55%22/%3E%3Cg%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22256%22%20y1%3D%2254%22%20x2%3D%22256%22%20y2%3D%22458%22/%3E%3Cline%20x1%3D%2254%22%20y1%3D%22256%22%20x2%3D%22458%22%20y2%3D%22256%22/%3E%3Cline%20x1%3D%22113%22%20y1%3D%22113%22%20x2%3D%22399%22%20y2%3D%22399%22/%3E%3Cline%20x1%3D%22399%22%20y1%3D%22113%22%20x2%3D%22113%22%20y2%3D%22399%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2246%22%20fill%3D%22%23181c26%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2216%22%20fill%3D%22%23e5b55c%22/%3E%3C/svg%3E" />
+  <link rel="manifest" href="data:application/manifest+json;utf8,%7B%22name%22%3A%20%22L%E1%BB%A5c%20Nh%C3%A2m%20Ti%E1%BB%83u%20%C4%90%E1%BB%99n%20%E2%80%94%20B%C3%A1t%20C%E1%BB%B1c%22%2C%20%22short_name%22%3A%20%22B%C3%A1t%20C%E1%BB%B1c%20%C4%90%E1%BB%99n%22%2C%20%22description%22%3A%20%22B%E1%BA%A5m%20%C4%91%E1%BB%99n%20L%E1%BB%A5c%20Nh%C3%A2m%20Ti%E1%BB%83u%20%C4%90%E1%BB%99n%2C%20l%E1%BB%8Bch%20v%E1%BA%A1n%20ni%C3%AAn%2C%20nh%E1%BA%ADt%20k%C3%BD%20qu%E1%BA%BB%20%26%20Prompt%20Engine%22%2C%20%22start_url%22%3A%20%22./%22%2C%20%22display%22%3A%20%22standalone%22%2C%20%22background_color%22%3A%20%22%230f1117%22%2C%20%22theme_color%22%3A%20%22%230f1117%22%2C%20%22icons%22%3A%20%5B%7B%22src%22%3A%20%22data%3Aimage/svg%2Bxml%3Butf8%2C%253Csvg%2520xmlns%253D%2522http%253A//www.w3.org/2000/svg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%253D%2522%25230f1117%2522/%253E%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522256%2522%2520r%253D%2522188%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%2523e5b55c%2522%2520stroke-width%253D%252210%2522%2520opacity%253D%25220.45%2522/%253E%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522256%2522%2520r%253D%2522132%2522%2520fill%253D%2522none%2522%2520stroke%253D%2522%252338bdf8%2522%2520stroke-width%253D%25226%2522%2520stroke-dasharray%253D%252214%252010%2522%2520opacity%253D%25220.55%2522/%253E%253Cg%2520stroke%253D%2522%2523e5b55c%2522%2520stroke-width%253D%252212%2522%2520stroke-linecap%253D%2522round%2522%253E%253Cline%2520x1%253D%2522256%2522%2520y1%253D%252254%2522%2520x2%253D%2522256%2522%2520y2%253D%2522458%2522/%253E%253Cline%2520x1%253D%252254%2522%2520y1%253D%2522256%2522%2520x2%253D%2522458%2522%2520y2%253D%2522256%2522/%253E%253Cline%2520x1%253D%2522113%2522%2520y1%253D%2522113%2522%2520x2%253D%2522399%2522%2520y2%253D%2522399%2522/%253E%253Cline%2520x1%253D%2522399%2522%2520y1%253D%2522113%2522%2520x2%253D%2522113%2522%2520y2%253D%2522399%2522/%253E%253C/g%253E%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522256%2522%2520r%253D%252246%2522%2520fill%253D%2522%2523181c26%2522%2520stroke%253D%2522%2523e5b55c%2522%2520stroke-width%253D%252210%2522/%253E%253Ccircle%2520cx%253D%2522256%2522%2520cy%253D%2522256%2522%2520r%253D%252216%2522%2520fill%253D%2522%2523e5b55c%2522/%253E%253C/svg%253E%22%2C%20%22sizes%22%3A%20%22any%22%2C%20%22type%22%3A%20%22image/svg%2Bxml%22%2C%20%22purpose%22%3A%20%22any%20maskable%22%7D%5D%7D" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Bát Cực Độn" />
+  <title>Lục Nhâm Tiểu Độn v3.6 — Bấm Độn, Lịch Vạn Niên &amp; Prompt Engine</title>
   <style>
 :root {
   --bg: #0f1117;
@@ -661,8 +668,9 @@ table.month-table tr.is-today td:first-child::after {
   <div class="container">
     <header>
       <div>
-        <h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
+        <div style="display:flex;align-items:center;gap:14px;"><img src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22%230f1117%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22188%22%20fill%3D%22none%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22%20opacity%3D%220.45%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%22132%22%20fill%3D%22none%22%20stroke%3D%22%2338bdf8%22%20stroke-width%3D%226%22%20stroke-dasharray%3D%2214%2010%22%20opacity%3D%220.55%22/%3E%3Cg%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2212%22%20stroke-linecap%3D%22round%22%3E%3Cline%20x1%3D%22256%22%20y1%3D%2254%22%20x2%3D%22256%22%20y2%3D%22458%22/%3E%3Cline%20x1%3D%2254%22%20y1%3D%22256%22%20x2%3D%22458%22%20y2%3D%22256%22/%3E%3Cline%20x1%3D%22113%22%20y1%3D%22113%22%20x2%3D%22399%22%20y2%3D%22399%22/%3E%3Cline%20x1%3D%22399%22%20y1%3D%22113%22%20x2%3D%22113%22%20y2%3D%22399%22/%3E%3C/g%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2246%22%20fill%3D%22%23181c26%22%20stroke%3D%22%23e5b55c%22%20stroke-width%3D%2210%22/%3E%3Ccircle%20cx%3D%22256%22%20cy%3D%22256%22%20r%3D%2216%22%20fill%3D%22%23e5b55c%22/%3E%3C/svg%3E" alt="Logo Bát Cực" style="width:52px;height:52px;border-radius:12px;border:1px solid var(--border);flex-shrink:0;" /><div><h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
         <p>Mô phỏng 6 cung trực quan, lọc ngày tốt xấu theo tuổi, điều hướng tháng Âm lịch, nhật ký quẻ &amp; Prompt Engine</p>
+      </div>
       </div>
       <div class="badge">v3.5 • Lịch Cổ Học Mở Rộng (Tiết Khí, Nhị Thập Bát Tú, Sao Tốt/Xấu &amp; Hướng Xuất Hành)</div>
     </header>
@@ -832,7 +840,7 @@ table.month-table tr.is-today td:first-child::after {
       <div id="historyList" class="history-list"></div>
     </div>
 
-    <footer>by quốc anh • v3.5</footer>
+    <footer>by quốc anh • v3.6 (Bát Cực PWA)</footer>
   </div>
 
   <script>
@@ -2181,6 +2189,38 @@ function renderLeftExtraBox(cungThang, cungNgay, cungGio, dayHourEval) {
       <div class="hour-chips">${chipsHtml}</div>
     </div>
   `;
+}
+
+// --- PWA Service Worker (Blob inline cho file đơn) ---
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+  const swCode = `
+    const CACHE_NAME = "bat-cuc-luc-nham-v3-6";
+    self.addEventListener("install", (event) => {
+      event.waitUntil(
+        caches.open(CACHE_NAME).then((cache) => cache.addAll([location.href]).catch(() => {}))
+      );
+      self.skipWaiting();
+    });
+    self.addEventListener("activate", (event) => {
+      event.waitUntil(
+        caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      );
+      self.clients.claim();
+    });
+    self.addEventListener("fetch", (event) => {
+      if (event.request.method !== "GET") return;
+      event.respondWith(
+        fetch(event.request).then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});
+          return res;
+        }).catch(() => caches.match(event.request))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], { type: "application/javascript" });
+  const swUrl = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swUrl).catch(() => {});
 }
 
 // Khởi tạo
