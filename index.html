@@ -788,15 +788,15 @@ table.month-table tr.is-today td:first-child::after {
   gap: 16px;
   padding: 24px;
   overflow: hidden;
-  transition: opacity 0.45s ease, visibility 0.45s ease;
+  transition: opacity 0.36s ease-out, visibility 0.36s ease-out;
 }
 
 .splash-backdrop {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 50% 42%, #1b2234 0%, #0f1117 72%);
-  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  background: radial-gradient(circle at 50% 42%, #222b42 0%, #0f1117 74%);
+  transition: opacity 0.44s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 
 #splashScreen.phase-split .splash-backdrop {
@@ -811,58 +811,58 @@ table.month-table tr.is-today td:first-child::after {
 
 .splash-stage {
   position: relative;
-  width: 148px;
-  height: 148px;
+  width: 152px;
+  height: 152px;
   display: grid;
   place-items: center;
 }
 
 .splash-ring {
   position: absolute;
-  inset: -6px;
+  inset: -4px;
   border-radius: 50%;
-  border: 1.5px solid rgba(229, 181, 92, 0.25);
-  box-shadow: 0 0 28px rgba(229, 181, 92, 0.12);
-  opacity: 0.45;
-  transform: scale(0.92);
-  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+  border: 2px solid rgba(229, 181, 92, 0.45);
+  box-shadow: 0 0 32px rgba(229, 181, 92, 0.22);
+  opacity: 0.72;
+  transform: scale(0.96);
+  transition: opacity 0.35s ease-out, transform 0.42s cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 0.35s ease-out;
 }
 
 #splashScreen.phase-taiji .splash-ring,
 #splashScreen.phase-split .splash-ring {
   opacity: 1;
-  transform: scale(1.04);
-  box-shadow: 0 0 38px rgba(229, 181, 92, 0.35);
+  transform: scale(1.05);
+  box-shadow: 0 0 44px rgba(229, 181, 92, 0.45);
 }
 
 .splash-taiji-svg {
-  width: 124px;
-  height: 124px;
+  width: 128px;
+  height: 128px;
   overflow: visible;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.6));
   transform-origin: 50% 50%;
 }
 
 .splash-yinyang-core {
   transform-origin: 0px 0px;
-  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 #splashScreen.phase-spin .splash-yinyang-core {
-  transform: rotate(540deg);
+  transform: rotate(360deg);
 }
 
 #splashScreen.phase-taiji .splash-yinyang-core,
 #splashScreen.phase-split .splash-yinyang-core {
-  transform: rotate(720deg);
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(540deg);
+  transition: transform 0.36s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 
 .splash-outer-aura {
-  opacity: 0;
+  opacity: 0.25;
   transform-origin: 0px 0px;
-  transform: scale(0.82);
-  transition: opacity 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(0.9);
+  transition: opacity 0.34s ease-out, transform 0.42s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 
 #splashScreen.phase-taiji .splash-outer-aura,
@@ -875,16 +875,16 @@ table.month-table tr.is-today td:first-child::after {
 .splash-half-yin {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+  transition: transform 0.52s cubic-bezier(0.18, 0.9, 0.25, 1), opacity 0.42s ease-out;
 }
 
 #splashScreen.phase-split .splash-half-yang {
-  transform: translate(-115px, 0px) scale(0.86);
+  transform: translate(-124px, 0px) scale(0.9);
   opacity: 0;
 }
 
 #splashScreen.phase-split .splash-half-yin {
-  transform: translate(115px, 0px) scale(0.86);
+  transform: translate(124px, 0px) scale(0.9);
   opacity: 0;
 }
 
@@ -892,8 +892,8 @@ table.month-table tr.is-today td:first-child::after {
 #splashScreen.phase-split .splash-ring,
 #splashScreen.phase-split .splash-meta {
   opacity: 0;
-  transform: scale(1.08);
-  transition: opacity 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: scale(1.06);
+  transition: opacity 0.34s ease-out, transform 0.44s cubic-bezier(0.2, 0.85, 0.3, 1);
 }
 
 .splash-meta {
@@ -901,19 +901,20 @@ table.month-table tr.is-today td:first-child::after {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  transition: opacity 0.38s ease, transform 0.42s ease;
+  transition: opacity 0.3s ease-out, transform 0.34s ease-out;
 }
 
 .splash-title {
-  font-size: 1.05rem;
+  font-size: 1.08rem;
   font-weight: 700;
   color: var(--accent);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.5px;
 }
 
 .splash-sub {
-  font-size: 0.8rem;
-  color: var(--muted);
+  font-size: 0.82rem;
+  color: #c5cedf;
+  font-weight: 500;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -938,8 +939,8 @@ table.month-table tr.is-today td:first-child::after {
       <div class="splash-ring"></div>
       <svg class="splash-taiji-svg" viewBox="-220 -220 440 440" width="124" height="124" aria-label="Hiệu ứng Âm Dương và Thái Cực Đồ" xmlns="http://www.w3.org/2000/svg">
         <g class="splash-outer-aura">
-          <circle cx="0" cy="0" r="168" fill="none" stroke="#e5b55c" stroke-width="3" stroke-dasharray="10 8" opacity="0.55"/>
-          <circle cx="0" cy="0" r="146" fill="none" stroke="#e5b55c" stroke-width="2" opacity="0.35"/>
+          <circle cx="0" cy="0" r="166" fill="none" stroke="#f0c674" stroke-width="3.5" stroke-dasharray="12 7" opacity="0.9"/>
+          <circle cx="0" cy="0" r="144" fill="none" stroke="#e5b55c" stroke-width="2.5" opacity="0.72"/>
         </g>
         <g class="splash-yinyang-core">
           <g class="splash-half-yang">
@@ -2292,15 +2293,15 @@ function shiftLunarMonth(delta) {
       if (finished) return;
       setStatus("Thái Cực Đồ hiện rõ...");
       splash.classList.add("phase-taiji");
-    }, 860);
+    }, 620);
 
     setTimeout(() => {
       if (finished) return;
       setStatus("Tách Âm Dương — Khai mở giao diện...");
       splash.classList.add("phase-split");
-    }, 1360);
+    }, 1020);
 
-    setTimeout(finishSplash, 2050);
+    setTimeout(finishSplash, 1540);
   }
 
   requestAnimationFrame(() => {
