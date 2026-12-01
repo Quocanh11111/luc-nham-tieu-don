@@ -780,18 +780,27 @@ table.month-table tr.is-today td:first-child::after {
   position: fixed;
   inset: 0;
   z-index: 9999;
-  background: radial-gradient(circle at 50% 42%, #1b2234 0%, #0f1117 72%);
+  background: transparent;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 16px;
   padding: 24px;
+  overflow: hidden;
   transition: opacity 0.45s ease, visibility 0.45s ease;
 }
 
-#splashScreen.splash-spin .splash-logo-wrap {
-  animation: splashSpin360 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+.splash-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(circle at 50% 42%, #1b2234 0%, #0f1117 72%);
+  transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#splashScreen.phase-split .splash-backdrop {
+  opacity: 0;
 }
 
 #splashScreen.splash-hide {
@@ -800,21 +809,99 @@ table.month-table tr.is-today td:first-child::after {
   pointer-events: none;
 }
 
-.splash-logo-wrap {
-  width: 112px;
-  height: 112px;
-  border-radius: 26px;
+.splash-stage {
+  position: relative;
+  width: 148px;
+  height: 148px;
   display: grid;
   place-items: center;
-  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(229, 181, 92, 0.28);
-  transform-origin: center center;
 }
 
-.splash-logo-svg {
-  width: 100%;
-  height: 100%;
-  border-radius: 26px;
-  display: block;
+.splash-ring {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(229, 181, 92, 0.25);
+  box-shadow: 0 0 28px rgba(229, 181, 92, 0.12);
+  opacity: 0.45;
+  transform: scale(0.92);
+  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+
+#splashScreen.phase-taiji .splash-ring,
+#splashScreen.phase-split .splash-ring {
+  opacity: 1;
+  transform: scale(1.04);
+  box-shadow: 0 0 38px rgba(229, 181, 92, 0.35);
+}
+
+.splash-taiji-svg {
+  width: 124px;
+  height: 124px;
+  overflow: visible;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.55));
+  transform-origin: 50% 50%;
+}
+
+.splash-yinyang-core {
+  transform-origin: 0px 0px;
+  transition: transform 0.95s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#splashScreen.phase-spin .splash-yinyang-core {
+  transform: rotate(540deg);
+}
+
+#splashScreen.phase-taiji .splash-yinyang-core,
+#splashScreen.phase-split .splash-yinyang-core {
+  transform: rotate(720deg);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-outer-aura {
+  opacity: 0;
+  transform-origin: 0px 0px;
+  transform: scale(0.82);
+  transition: opacity 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#splashScreen.phase-taiji .splash-outer-aura,
+#splashScreen.phase-split .splash-outer-aura {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.splash-half-yang,
+.splash-half-yin {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.68s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease;
+}
+
+#splashScreen.phase-split .splash-half-yang {
+  transform: translate(-115px, 0px) scale(0.86);
+  opacity: 0;
+}
+
+#splashScreen.phase-split .splash-half-yin {
+  transform: translate(115px, 0px) scale(0.86);
+  opacity: 0;
+}
+
+#splashScreen.phase-split .splash-outer-aura,
+#splashScreen.phase-split .splash-ring,
+#splashScreen.phase-split .splash-meta {
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 0.42s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.splash-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  transition: opacity 0.38s ease, transform 0.42s ease;
 }
 
 .splash-title {
@@ -829,21 +916,16 @@ table.month-table tr.is-today td:first-child::after {
   color: var(--muted);
 }
 
-@keyframes splashSpin360 {
-  0% {
-    transform: rotate(0deg) scale(0.94);
-  }
-  75% {
-    transform: rotate(360deg) scale(1.04);
-  }
-  100% {
-    transform: rotate(360deg) scale(1);
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #splashScreen.splash-spin .splash-logo-wrap {
-    animation: none;
+  .splash-yinyang-core,
+  .splash-half-yang,
+  .splash-half-yin,
+  .splash-outer-aura,
+  .splash-ring,
+  .splash-backdrop,
+  .splash-meta {
+    transition: none !important;
+    animation: none !important;
   }
 }
 
@@ -851,11 +933,30 @@ table.month-table tr.is-today td:first-child::after {
 </head>
 <body>
   <div id="splashScreen" role="status" aria-live="polite" aria-label="Đang mở Lục Nhâm Tiểu Độn">
-    <div class="splash-logo-wrap">
-      <svg class="splash-logo-svg" viewBox="0 0 512 512" width="112" height="112" aria-label="Logo Lục Nhâm Tiểu Độn" xmlns="http://www.w3.org/2000/svg"><rect width="512" height="512" rx="112" fill="#0f1117"/><circle cx="256" cy="256" r="196" fill="none" stroke="#e5b55c" stroke-width="6" opacity="0.35"/><g transform="translate(256,256)"><circle r="102" fill="#f3f5f8" stroke="#e5b55c" stroke-width="5"/><path d="M 0 -102 A 102 102 0 0 1 0 102 A 51 51 0 0 1 0 0 A 51 51 0 0 0 0 -102 Z" fill="#141822"/><circle cx="0" cy="-51" r="16" fill="#f3f5f8"/><circle cx="0" cy="51" r="16" fill="#141822"/></g><g stroke="#eef1f6" stroke-width="11" stroke-linecap="square"><line x1="224" y1="78" x2="288" y2="78"/><line x1="224" y1="98" x2="288" y2="98"/><line x1="224" y1="118" x2="288" y2="118"/><line x1="222" y1="394" x2="248" y2="394"/><line x1="264" y1="394" x2="290" y2="394"/><line x1="222" y1="414" x2="248" y2="414"/><line x1="264" y1="414" x2="290" y2="414"/><line x1="222" y1="434" x2="248" y2="434"/><line x1="264" y1="434" x2="290" y2="434"/><line x1="84" y1="224" x2="84" y2="288"/><line x1="104" y1="224" x2="104" y2="248"/><line x1="104" y1="264" x2="104" y2="288"/><line x1="124" y1="224" x2="124" y2="288"/><line x1="388" y1="224" x2="388" y2="248"/><line x1="388" y1="264" x2="388" y2="288"/><line x1="408" y1="224" x2="408" y2="288"/><line x1="428" y1="224" x2="428" y2="248"/><line x1="428" y1="264" x2="428" y2="288"/><g transform="rotate(45 382 130)"><line x1="356" y1="110" x2="408" y2="110"/><line x1="356" y1="130" x2="408" y2="130"/><line x1="354" y1="150" x2="376" y2="150"/><line x1="388" y1="150" x2="410" y2="150"/></g><g transform="rotate(-45 130 130)"><line x1="102" y1="110" x2="124" y2="110"/><line x1="136" y1="110" x2="158" y2="110"/><line x1="102" y1="130" x2="124" y2="130"/><line x1="136" y1="130" x2="158" y2="130"/><line x1="104" y1="150" x2="156" y2="150"/></g><g transform="rotate(135 382 382)"><line x1="356" y1="362" x2="408" y2="362"/><line x1="356" y1="382" x2="408" y2="382"/><line x1="354" y1="402" x2="376" y2="402"/><line x1="388" y1="402" x2="410" y2="402"/></g><g transform="rotate(-135 130 382)"><line x1="104" y1="362" x2="156" y2="362"/><line x1="102" y1="382" x2="124" y2="382"/><line x1="136" y1="382" x2="158" y2="382"/><line x1="102" y1="402" x2="124" y2="402"/><line x1="136" y1="402" x2="158" y2="402"/></g></g></svg>
+    <div class="splash-backdrop"></div>
+    <div class="splash-stage">
+      <div class="splash-ring"></div>
+      <svg class="splash-taiji-svg" viewBox="-220 -220 440 440" width="124" height="124" aria-label="Hiệu ứng Âm Dương và Thái Cực Đồ" xmlns="http://www.w3.org/2000/svg">
+        <g class="splash-outer-aura">
+          <circle cx="0" cy="0" r="168" fill="none" stroke="#e5b55c" stroke-width="3" stroke-dasharray="10 8" opacity="0.55"/>
+          <circle cx="0" cy="0" r="146" fill="none" stroke="#e5b55c" stroke-width="2" opacity="0.35"/>
+        </g>
+        <g class="splash-yinyang-core">
+          <g class="splash-half-yang">
+            <path d="M 0 -116 A 116 116 0 1 0 0 116 A 58 58 0 0 1 0 0 A 58 58 0 0 0 0 -116 Z" fill="#f3f5f8" stroke="#e5b55c" stroke-width="4"/>
+            <circle cx="0" cy="58" r="18" fill="#141822"/>
+          </g>
+          <g class="splash-half-yin">
+            <path d="M 0 -116 A 116 116 0 0 1 0 116 A 58 58 0 0 1 0 0 A 58 58 0 0 0 0 -116 Z" fill="#141822" stroke="#e5b55c" stroke-width="4"/>
+            <circle cx="0" cy="-58" r="18" fill="#f3f5f8"/>
+          </g>
+        </g>
+      </svg>
     </div>
-    <div class="splash-title">LỤC NHÂM TIỂU ĐỘN</div>
-    <div class="splash-sub">Đang khởi động...</div>
+    <div class="splash-meta">
+      <div class="splash-title">LỤC NHÂM TIỂU ĐỘN</div>
+      <div class="splash-sub" id="splashStatusText">Âm Dương xoay chuyển...</div>
+    </div>
   </div>
 
   <div class="container">
@@ -2163,25 +2264,48 @@ function shiftLunarMonth(delta) {
 (function initSplashLoader() {
   const splash = document.getElementById("splashScreen");
   if (!splash) return;
-  let dismissed = false;
+  const statusEl = document.getElementById("splashStatusText");
+  let started = false;
+  let finished = false;
 
-  function dismissSplash() {
-    if (dismissed) return;
-    dismissed = true;
+  function setStatus(txt) {
+    if (statusEl) statusEl.textContent = txt;
+  }
+
+  function finishSplash() {
+    if (finished) return;
+    finished = true;
     splash.classList.add("splash-hide");
     setTimeout(() => {
       if (splash && splash.parentNode) splash.parentNode.removeChild(splash);
-    }, 520);
+    }, 480);
+  }
+
+  function startSequence() {
+    if (started) return;
+    started = true;
+
+    setStatus("Âm Dương xoay chuyển...");
+    splash.classList.add("phase-spin");
+
+    setTimeout(() => {
+      if (finished) return;
+      setStatus("Thái Cực Đồ hiện rõ...");
+      splash.classList.add("phase-taiji");
+    }, 860);
+
+    setTimeout(() => {
+      if (finished) return;
+      setStatus("Tách Âm Dương — Khai mở giao diện...");
+      splash.classList.add("phase-split");
+    }, 1360);
+
+    setTimeout(finishSplash, 2050);
   }
 
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      splash.classList.add("splash-spin");
-    });
+    requestAnimationFrame(startSequence);
   });
-
-  setTimeout(dismissSplash, 1250);
-  window.addEventListener("load", () => setTimeout(dismissSplash, 1150), { once: true });
 })();
 
 function escapeHtml(str) {
