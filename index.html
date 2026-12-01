@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lục Nhâm Tiểu Độn — Trợ Lý Bấm Độn & Luận Giải AI</title>
+  <title>Lục Nhâm Tiểu Độn v2.0 — Workbench Chuyên Sâu Cho AI</title>
   <style>
     :root {
       --bg: #0f1117;
@@ -30,7 +30,7 @@
     }
 
     .container {
-      max-width: 920px;
+      max-width: 1020px;
       margin: 0 auto;
       display: grid;
       gap: 18px;
@@ -49,13 +49,13 @@
     }
 
     header h1 {
-      font-size: 1.35rem;
+      font-size: 1.32rem;
       color: var(--accent);
       letter-spacing: 0.3px;
     }
 
     header p {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--muted);
     }
 
@@ -75,7 +75,7 @@
       gap: 18px;
     }
 
-    @media (max-width: 760px) {
+    @media (max-width: 800px) {
       .grid-2 { grid-template-columns: 1fr; }
     }
 
@@ -92,12 +92,13 @@
       color: var(--accent);
       display: flex;
       align-items: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
 
     label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       color: var(--muted);
       margin-bottom: 6px;
       margin-top: 12px;
@@ -121,8 +122,14 @@
     }
 
     textarea {
-      min-height: 76px;
+      min-height: 82px;
       resize: vertical;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 4px;
     }
 
     .btn-row {
@@ -179,21 +186,27 @@
       background: var(--surface-2);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 12px;
+      padding: 11px;
       text-align: center;
     }
 
     .step-box .k {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       color: var(--muted);
       text-transform: uppercase;
     }
 
     .step-box .v {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 700;
       margin-top: 4px;
       color: var(--accent);
+    }
+
+    .step-box .sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
     }
 
     .result-box {
@@ -204,7 +217,7 @@
       padding: 14px 16px;
       display: grid;
       gap: 8px;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
     }
 
     .poem {
@@ -215,16 +228,34 @@
       border-radius: 8px;
     }
 
+    .ai-box {
+      margin-top: 14px;
+      background: #121620;
+      border: 1px solid rgba(229, 181, 92, 0.35);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+    }
+
+    .ai-box.active { display: block; }
+
+    .ai-content {
+      font-size: 0.92rem;
+      line-height: 1.65;
+      white-space: pre-wrap;
+      color: #f1f5f9;
+    }
+
     pre.prompt-out {
       background: #0c0f15;
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #cbd5e1;
       white-space: pre-wrap;
       word-break: break-word;
-      max-height: 290px;
+      max-height: 260px;
       overflow-y: auto;
       margin-top: 10px;
     }
@@ -232,8 +263,26 @@
     .copied {
       color: var(--good);
       font-size: 0.82rem;
-      margin-left: 8px;
       font-weight: 600;
+    }
+
+    .status-err {
+      color: var(--bad);
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .inline-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .inline-check input[type="checkbox"] {
+      width: auto;
     }
   </style>
 </head>
@@ -241,53 +290,75 @@
   <div class="container">
     <header>
       <div>
-        <h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
-        <p>Tính chuẩn Âm lịch &amp; 3 tầng Cung (Tháng – Ngày – Giờ), xuất gói dữ liệu &amp; Prompt luận giải cho LLM</p>
+        <h1>LỤC NHÂM TIỂU ĐỘN v2.0 — LUẬN GIẢI CHUYÊN SÂU CHO AI</h1>
+        <p>Tách riêng từng loại tình huống &amp; câu hỏi cụ thể, phân tích mạch chuyển biến 3 tầng + gắn Gemini API trực tiếp</p>
       </div>
-      <div class="badge">v1.0 • Rule + AI Ready</div>
+      <div class="badge">v2.0 • Case-Specific AI</div>
     </header>
 
     <div class="grid-2">
       <div class="card">
-        <h2>1. Thiết Lập Thời Gian &amp; Câu Hỏi</h2>
+        <h2>1. Thiết Lập Thời Gian &amp; Tình Huống Cụ Thể</h2>
 
         <label for="dtInput">Thời điểm bấm độn (Dương lịch)</label>
         <input type="datetime-local" id="dtInput" />
 
-        <label for="topicSelect">Chủ đề trọng tâm</label>
+        <label for="topicSelect">Loại tình huống / Vấn đề</label>
         <select id="topicSelect">
-          <option value="cong_viec">Công việc / Đàm phán / Dự án</option>
-          <option value="tai_loc">Tài lộc / Kinh doanh / Giao dịch</option>
-          <option value="tim_do">Tìm đồ thất lạc / Tìm người</option>
-          <option value="xuat_hanh">Xuất hành / Đi lại / Gặp gỡ</option>
-          <option value="tinh_cam">Tình cảm / Quan hệ / Giao tiếp</option>
+          <option value="giao_dich_dam_phan">Giao dịch / Hợp đồng / Thương lượng giá</option>
+          <option value="dau_tu_tai_chinh">Đầu tư / Kinh doanh / Dòng tiền</option>
+          <option value="cong_viec_du_an">Công việc / Tuyển dụng / Triển khai dự án</option>
+          <option value="tim_do_mat">Tìm đồ thất lạc / Đồ rơi / Mất tài sản</option>
+          <option value="tim_nguoi_gap_go">Tìm người / Hẹn gặp / Liên lạc đối phương</option>
+          <option value="xuat_hanh_di_chuyen">Xuất hành / Đi xa / Di chuyển</option>
+          <option value="tinh_cam_quan_he">Tình cảm / Hôn nhân / Hóa giải mâu thuẫn</option>
+          <option value="tinh_huong_khac">Tình huống đặc thù khác (tự mô tả chi tiết)</option>
         </select>
 
-        <label for="questionInput">Câu hỏi hoặc tình huống cụ thể của bạn</label>
-        <textarea id="questionInput" placeholder="Ví dụ: Hôm nay chốt hợp đồng hoặc gửi đề xuất dự án có thuận lợi không?"></textarea>
+        <label for="questionInput">Câu hỏi &amp; chi tiết bối cảnh thực tế (càng cụ thể càng sát)</label>
+        <textarea id="questionInput" placeholder="Ví dụ: Giao dịch mua bán/ký hợp đồng hôm nay có chốt được không, bên nào đang nắm thế chủ động, có rủi ro gì về giá hay giấy tờ không?"></textarea>
+        <div class="hint">Mẹo: Nếu chọn nhầm chủ đề như ảnh trước (chọn "Tìm đồ thất lạc" nhưng hỏi "giao dịch được không"), v2.0 sẽ ưu tiên câu hỏi &amp; gợi ý khớp loại tình huống.</div>
+
+        <label for="apiKeyInput">Gemini API Key (tùy chọn — lưu cục bộ trên trình duyệt)</label>
+        <input type="password" id="apiKeyInput" placeholder="Dán API Key (AIza...) nếu muốn AI luận giải trực tiếp trên web" />
+
+        <div class="inline-check">
+          <input type="checkbox" id="rememberKey" checked />
+          <label for="rememberKey" style="margin:0; cursor:pointer;">Lưu API Key trong trình duyệt này (localStorage)</label>
+        </div>
 
         <div class="btn-row">
           <button class="btn-primary" id="btnCalc">Bấm Độn &amp; Sinh Prompt</button>
-          <button class="btn-secondary" id="btnNow">Lấy Giờ Hiện Tại</button>
+          <button class="btn-secondary" id="btnNow">Giờ Hiện Tại</button>
         </div>
+
+        <div class="btn-row" style="margin-top: 10px;">
+          <button class="btn-primary" id="btnAskAI" style="background:#38c172; color:#0b130e;">
+            Luận Giải Chuyên Sâu Bằng Gemini AI Ngay
+          </button>
+        </div>
+        <div class="status-err" id="errBox"></div>
       </div>
 
       <div class="card">
-        <h2>2. Kết Quả Tính Toán Chuẩn Xác</h2>
+        <h2>2. Kết Quả Tính Toán 3 Tầng &amp; Ngũ Hành</h2>
         <div class="time-pill" id="timeInfo"></div>
 
         <div class="progression">
           <div class="step-box">
-            <div class="k">Cung Tháng (Bối cảnh)</div>
+            <div class="k">Cung Tháng (Nền)</div>
             <div class="v" id="cungThang">-</div>
+            <div class="sub" id="subThang">-</div>
           </div>
           <div class="step-box">
             <div class="k">Cung Ngày (Diễn biến)</div>
             <div class="v" id="cungNgay">-</div>
+            <div class="sub" id="subNgay">-</div>
           </div>
           <div class="step-box">
             <div class="k">Cung Giờ (Chốt hạ)</div>
             <div class="v" id="cungGio">-</div>
+            <div class="sub" id="subGio">-</div>
           </div>
         </div>
 
@@ -295,13 +366,21 @@
       </div>
     </div>
 
+    <div class="ai-box" id="aiBox">
+      <h2>
+        Kết Quả Luận Giải Chuyên Sâu Từ AI
+        <span class="copied" id="aiBadge">Gemini</span>
+      </h2>
+      <div class="ai-content" id="aiResultText"></div>
+    </div>
+
     <div class="card">
       <h2>
-        3. Gói Prompt Gửi Sang AI (Copy Dán Vào Gemini / ChatGPT / Claude)
+        3. Gói Prompt Chi Tiết Từng Trường Hợp (Dùng Cho Mọi AI)
         <span class="copied" id="copyStatus"></span>
       </h2>
-      <p style="font-size: 0.86rem; color: var(--muted);">
-        Gói này đã khóa cứng kết quả tính toán để AI không bịa ngày Âm lịch hay sai cung, đồng thời hướng dẫn AI phân tích chuyển biến 3 tầng &amp; Ngũ hành.
+      <p style="font-size: 0.85rem; color: var(--muted);">
+        Prompt được thiết kế để AI bóc tách đúng từng khía cạnh riêng của tình huống bạn hỏi (thay vì trả lời chung chung một công thức), chỉ ra điểm thuận lợi, điểm nghẽn và bước hành động cụ thể.
       </p>
       <pre class="prompt-out" id="promptOutput"></pre>
       <div class="btn-row">
@@ -311,7 +390,6 @@
   </div>
 
   <script>
-    // Bảng bitmask dữ liệu Âm lịch chuẩn (1900 - 2100)
     const LUNAR_INFO = [
       0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
       0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
@@ -358,11 +436,14 @@
         meaning: "Vững vàng, bình an, chậm mà chắc, giữ nguyên hiện trạng thì tốt.",
         advice: "Không nên vội vàng biến động lớn; làm chắc từng bước và giữ vững lập trường.",
         contexts: {
-          cong_viec: "Mọi việc đi vào quỹ đạo ổn định, nên làm chắc từng bước thay vì đốt cháy giai đoạn.",
-          tai_loc: "Ổn định, giữ vốn tốt, lợi nhuận đến từ từ, không nên đầu tư mạo hiểm.",
-          tim_do: "Đồ vẫn ở trong nhà hoặc nơi quen thuộc phía Đông, chưa mất hẳn, bình tĩnh tìm sẽ thấy.",
-          xuat_hanh: "Bình an, thuận lợi, đúng kế hoạch, ít biến cố.",
-          tinh_cam: "Yên ổn, bền chặt nhưng tiến triển chậm, ít lãng mạn đột biến."
+          giao_dich_dam_phan: "Giao dịch thiên về giữ nguyên tắc và sự chắc chắn; chốt được nhưng nhịp độ từ tốn, khó ép giá quá gắt tức thì.",
+          dau_tu_tai_chinh: "Phù hợp bảo toàn vốn, tích lũy ổn định; tránh đánh nhanh thắng nhanh hoặc đòn bẩy cao.",
+          cong_viec_du_an: "Nền tảng công việc ổn định, nên củng cố quy trình, kiểm tra kỹ nền móng trước khi mở rộng.",
+          tim_do_mat: "Vật còn quanh khu vực quen thuộc, nhà cửa hoặc nơi ít dịch chuyển (hướng Đông), tìm bình tĩnh sẽ thấy.",
+          tim_nguoi_gap_go: "Người cần gặp đang ở trạng thái tĩnh/tại chỗ; hẹn gặp rõ ràng, ít thay đổi phút chót.",
+          xuat_hanh_di_chuyen: "Lộ trình an toàn, ít sự cố bất ngờ, phù hợp đi lại bình thường hoặc thăm hỏi.",
+          tinh_cam_quan_he: "Mối quan hệ yên ổn, tin cậy nhưng thiếu sự bùng nổ; hợp trò chuyện nhẹ nhàng.",
+          tinh_huong_khac: "Khí vận ổn định, giữ sự bình tĩnh và bám sát thực tế sẽ tránh được sai sót."
         }
       },
       {
@@ -371,24 +452,30 @@
         meaning: "Trì hoãn, dây dưa, vướng mắc chuyện cũ, thời cơ chưa chín muồi.",
         advice: "Kiên nhẫn chờ đợi, rà soát lại các vướng mắc tồn đọng trước khi thúc ép kết quả.",
         contexts: {
-          cong_viec: "Tiến độ chậm, hồ sơ/thủ tục dễ bị ngâm, cần kiên nhẫn theo sát.",
-          tai_loc: "Tiền bạc chậm luân chuyển, dễ bị giam vốn hoặc trễ thanh toán.",
-          tim_do: "Bị vật khác che khuất hoặc ai đó cầm nhầm mà quên, chưa tìm thấy ngay.",
-          xuat_hanh: "Dễ trễ giờ, kẹt xe, dời lịch hoặc đi nhưng chưa giải quyết xong việc.",
-          tinh_cam: "Dậm chân tại chỗ, dễ vương vấn chuyện cũ hoặc thiếu sự rõ ràng."
+          giao_dich_dam_phan: "Giao dịch dễ bị kéo dài, kẹt điều khoản hoặc chờ phản hồi thêm; chưa nên chốt vội nếu thông tin chưa rõ.",
+          dau_tu_tai_chinh: "Dòng tiền chậm xoay vòng, dễ chôn vốn hoặc chậm thu hồi; cần dự phòng thanh khoản.",
+          cong_viec_du_an: "Việc dễ vướng khâu duyệt, thủ tục hoặc lặp lại vấn đề cũ; cần theo sát từng đầu mối.",
+          tim_do_mat: "Dễ bị vật khác che khuất hoặc do sơ suất cất chỗ cũ/ai đó cầm nhầm mà quên; tìm chưa ra ngay.",
+          tim_nguoi_gap_go: "Người đó có thể bận việc cũ hoặc chưa rảnh ngay; liên lạc lại sẽ có tiến triển dần.",
+          xuat_hanh_di_chuyen: "Dễ gặp trễ giờ, ùn ứ hoặc phát sinh việc phụ làm chậm hành trình; nên đi sớm hơn dự kiến.",
+          tinh_cam_quan_he: "Dễ vướng chuyện cũ, hiểu lầm ngầm hoặc thiếu sự cởi mở để giải quyết dứt điểm.",
+          tinh_huong_khac: "Mọi thứ đang ở pha chờ đợi và điều chỉnh, ép tiến độ quá mạnh dễ sinh trì trệ."
         }
       },
       {
         id: 3, name: "Tốc Hỷ", nature: "Cát (Động)", element: "Hỏa", direction: "Chính Nam",
-        poem: "Tốc Hỷ hỷ lâm môn, cầu tài hướng nam hành. Thất vật thân vị trí, điền trạch hữu hỷ thanh.",
+        poem: "Tốc Hỷ hỷ lâm môn, cầu mưu hướng nam hành. Thất vật thân vị trí, điền trạch hữu hỷ thanh.",
         meaning: "Tin vui đến nhanh, hanh thông bất ngờ, thuận lợi tức thì.",
         advice: "Nắm bắt cơ hội nhanh gọn nhưng vẫn giữ sự tỉnh táo, tránh chủ quan quá đà.",
         contexts: {
-          cong_viec: "Nhận phản hồi tích cực sớm, hợp đàm phán nhanh, tránh chần chừ quá lâu.",
-          tai_loc: "Chốt đơn nhanh, có lộc bất ngờ, nên quyết đoán trong thời gian ngắn.",
-          tim_do: "Ở ngay gần bên mình hoặc hướng Nam, tìm sớm sẽ thấy ngay.",
-          xuat_hanh: "Chuyến đi vui vẻ, gặp gỡ thuận lợi, đón tin mừng dọc đường.",
-          tinh_cam: "Có tin vui, cuộc hẹn bất ngờ, dễ tỏ tình hoặc hóa giải hiểu lầm nhanh."
+          giao_dich_dam_phan: "Tín hiệu chốt giao dịch khá nhanh và tích cực, dễ gặp người quyết đoán; cần chốt rõ điều khoản trước khi hưng phấn quá mức.",
+          dau_tu_tai_chinh: "Có cơ hội hoặc tin tức thuận lợi đến sớm, hợp giao dịch ngắn gọn nhưng phải quản trị rủi ro.",
+          cong_viec_du_an: "Phản hồi đến nhanh, dễ mở khóa nút thắt trong ngày; hành động dứt khoát sẽ lợi thế.",
+          tim_do_mat: "Ở khá gần khu vực sinh hoạt/làm việc hoặc hướng Nam, rà soát lại quanh vị trí gần nhất sẽ thấy sớm.",
+          tim_nguoi_gap_go: "Dễ có tin nhắn/cuộc hẹn nhanh hoặc gặp mặt thuận lợi; nên chủ động kết nối.",
+          xuat_hanh_di_chuyen: "Đi lại nhanh gọn, nhiều tin vui hoặc gặp gỡ thuận lợi dọc đường.",
+          tinh_cam_quan_he: "Có tín hiệu vui, sự chủ động hoặc gặp gỡ bất ngờ; dễ làm hòa hoặc tiến triển nhanh.",
+          tinh_huong_khac: "Thời cơ đến nhanh, phù hợp xử lý gọn các việc cần phản hồi sớm."
         }
       },
       {
@@ -397,11 +484,14 @@
         meaning: "Thị phi, tranh cãi, va chạm lời nói, lo âu và trở ngại giao tiếp.",
         advice: "Tiết chế lời nói, kiểm tra kỹ hợp đồng/tin nhắn để tránh hiểu lầm và tranh cãi.",
         contexts: {
-          cong_viec: "Đề phòng hiểu lầm trong giao tiếp, thị phi nơi công sở, đọc kỹ văn bản trước khi ký.",
-          tai_loc: "Dễ tranh chấp điều khoản, hao tài vì bất đồng hoặc sai sót hợp đồng.",
-          tim_do: "Có nguy cơ bị người khác cầm đi hoặc rơi nơi đông người hướng Tây, phải tìm gấp.",
-          xuat_hanh: "Dễ bực mình, va chạm nhẹ hoặc tranh luận trên đường; nên giữ bình tĩnh.",
-          tinh_cam: "Dễ cãi vã, lời qua tiếng lại gây tổn thương; nên lắng nghe nhiều hơn."
+          giao_dich_dam_phan: "Dễ nảy sinh tranh cãi về giá, phí hoặc lời lẽ mập mờ; nếu giao dịch cần ghi nhận văn bản rõ ràng, tránh đôi co cảm tính.",
+          dau_tu_tai_chinh: "Cẩn trọng tranh chấp quyền lợi, thông tin gây nhiễu hoặc hao tổn vì quyết định nóng vội.",
+          cong_viec_du_an: "Dễ va chạm quan điểm, hiểu nhầm trong trao đổi hoặc thị phi; nên giữ thái độ khách quan, rõ ràng.",
+          tim_do_mat: "Có nguy cơ rơi ở nơi đông người/qua tay nhiều người (hướng Tây); cần kiểm tra và tìm kiếm khẩn trương.",
+          tim_nguoi_gap_go: "Dễ gặp bất đồng, hiểu lầm hoặc trao đổi căng thẳng; nên giữ giọng điệu ôn hòa khi liên lạc.",
+          xuat_hanh_di_chuyen: "Dễ bực bội, va chạm nhỏ hoặc cãi vã trên đường; giữ khoảng cách an toàn và bình tĩnh.",
+          tinh_cam_quan_he: "Dễ lời qua tiếng lại hoặc tự ái khiến chuyện nhỏ hóa lớn; nên tạm hạ nhiệt trước khi nói chuyện sâu.",
+          tinh_huong_khac: "Trọng tâm rủi ro nằm ở lời nói, thông tin và sự va chạm; ưu tiên minh bạch và tiết chế."
         }
       },
       {
@@ -410,11 +500,14 @@
         meaning: "Cát lành vừa phải, có quý nhân phù trợ, hợp tác thương lượng êm đẹp.",
         advice: "Tận dụng sự kết nối, trao đổi cởi mở với người xung quanh để đạt kết quả tốt.",
         contexts: {
-          cong_viec: "Dễ đạt đồng thuận khi thương lượng, nhận được sự hỗ trợ từ đồng nghiệp/cấp trên.",
-          tai_loc: "Có người giới thiệu cơ hội, lợi nhuận vừa tầm, hợp tác đôi bên cùng có lợi.",
-          tim_do: "Nhờ người hỏi thăm sẽ thấy, thường ở hướng Tây Nam hoặc nơi sạch sẽ.",
-          xuat_hanh: "Thuận buồm xuôi gió, gặp người tốt giúp đỡ.",
-          tinh_cam: "Ấm áp, hài hòa, có người vun vén hoặc kết nối thuận lợi."
+          giao_dich_dam_phan: "Thuận lợi cho thương lượng, mặc cả hài hòa và tìm điểm chung đôi bên; có người hỗ trợ hoặc giới thiệu tích cực.",
+          dau_tu_tai_chinh: "Hợp tác chia sẻ rủi ro, lợi nhuận vừa tầm nhưng bền; nên tham khảo thêm ý kiến người có kinh nghiệm.",
+          cong_viec_du_an: "Họp bàn, phối hợp nhóm hoặc xin hỗ trợ đều dễ đạt đồng thuận êm đẹp.",
+          tim_do_mat: "Nên hỏi thăm người xung quanh hoặc tìm ở hướng Tây Nam/nơi gọn gàng; có manh mối hỗ trợ.",
+          tim_nguoi_gap_go: "Cuộc trao đổi dễ thông suốt, có thể có người trung gian hoặc tín hiệu tích cực.",
+          xuat_hanh_di_chuyen: "Di chuyển thuận lợi, dễ gặp người hỗ trợ hoặc trao đổi công việc suôn sẻ.",
+          tinh_cam_quan_he: "Không khí hòa nhã, dễ chia sẻ và thấu hiểu; thuận lợi để hàn gắn hoặc kết nối.",
+          tinh_huong_khac: "Vận khí hài hòa, có sự nâng đỡ; trao đổi thẳng thắn và hợp tác sẽ mang lại kết quả tốt."
         }
       },
       {
@@ -423,11 +516,14 @@
         meaning: "Trống rỗng, hư ảo, kế hoạch dễ dang dở, thông tin thiếu thực chất.",
         advice: "Tạm hoãn quyết định quan trọng hoặc đầu tư lớn; xác minh kỹ tính thực tế.",
         contexts: {
-          cong_viec: "Kế hoạch dễ bị hủy phút chót hoặc thiếu nguồn lực thực thi; nên rà soát lại thực tế.",
-          tai_loc: "Không nên xuống tiền lớn, dễ gặp lời hứa ảo hoặc mất trắng.",
-          tim_do: "Rất khó tìm lại, dễ đã thất lạc hẳn hoặc hư hỏng.",
-          xuat_hanh: "Dễ đi công cốc (người hẹn vắng mặt), hoãn hủy chuyến hoặc lạc hướng.",
-          tinh_cam: "Lạnh nhạt, thiếu kết nối thực tế, kỳ vọng nhiều dễ hụt hẫng."
+          giao_dich_dam_phan: "Giao dịch dễ hụt hơi, đổi ý phút chót hoặc thiếu tính cam kết thực tế; không nên đặt cọc/chốt lớn khi chưa xác thực chắc chắn.",
+          dau_tu_tai_chinh: "Dễ gặp thông tin ảo, kỳ vọng quá cao so với thực tế hoặc khó sinh lời ngay; nên đứng ngoài quan sát.",
+          cong_viec_du_an: "Kế hoạch dễ thay đổi, thiếu nguồn lực hoặc chưa đủ dữ liệu chốt; nên rà soát lại tính khả thi.",
+          tim_do_mat: "Khó tìm lại nhanh hoặc khả năng thất lạc/hư hỏng cao; cần kiểm tra kỹ toàn bộ mốc thời gian và địa điểm.",
+          tim_nguoi_gap_go: "Dễ hụt hẹn, người đó vắng mặt hoặc thông tin liên lạc chưa chuẩn xác; nên xác nhận lại trước khi đi.",
+          xuat_hanh_di_chuyen: "Dễ đi nhưng việc chưa thành hoặc phải đổi kế hoạch giữa chừng; cân nhắc kỹ sự cần thiết.",
+          tinh_cam_quan_he: "Dễ cảm giác xa cách, thiếu gắn kết thực tế hoặc kỳ vọng lệch pha; tránh suy diễn quá mức.",
+          tinh_huong_khac: "Tính thực tế đang yếu, dễ hụt hẫng nếu vội tin lời hứa suông; cần kiểm chứng lại mọi yếu tố."
         }
       }
     ];
@@ -455,21 +551,25 @@
       "Mộc|Kim": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)"
     };
 
-    function leapMonth(year) {
-      return LUNAR_INFO[year - 1900] & 0xf;
-    }
+    const TOPIC_ANGLES = {
+      giao_dich_dam_phan: "Phân tích kỹ khả năng chốt giao dịch, thế chủ động đôi bên, điểm dễ phát sinh tranh chấp/điều khoản và thời điểm/cách thức đàm phán phù hợp.",
+      dau_tu_tai_chinh: "Phân tích dòng tiền, mức độ rủi ro vs kỳ vọng lợi nhuận, yếu tố tâm lý/thông tin thị trường và chiến lược quản trị vốn.",
+      cong_viec_du_an: "Phân tích tiến độ thực thi, điểm nghẽn nhân sự/quy trình/phối hợp và cách triển khai từng bước hiệu quả.",
+      tim_do_mat: "Phân tích khả năng tìm thấy, đặc điểm bối cảnh/không gian/hướng gợi ý, nguy cơ thất lạc hay người cầm giữ và thứ tự ưu tiên tìm kiếm.",
+      tim_nguoi_gap_go: "Phân tích trạng thái/động thái của đối phương, khả năng gặp gỡ hoặc liên lạc thành công và cách tiếp cận hợp lý.",
+      xuat_hanh_di_chuyen: "Phân tích độ thông suốt của chuyến đi, rủi ro phát sinh trên đường/lịch trình và lưu ý chuẩn bị trước khi khởi hành.",
+      tinh_cam_quan_he: "Phân tích sắc thái cảm xúc hai phía, nguyên nhân dễ hiểu lầm/xa cách và cách giao tiếp để cải thiện mối quan hệ.",
+      tinh_huong_khac: "Bóc tách đúng bản chất sự việc cụ thể người dùng nêu trong câu hỏi, chỉ ra yếu tố then chốt chi phối kết quả và hướng xử lý sát thực tế."
+    };
 
+    function leapMonth(year) { return LUNAR_INFO[year - 1900] & 0xf; }
     function leapDays(year) {
-      if (leapMonth(year)) {
-        return (LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29;
-      }
+      if (leapMonth(year)) return (LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29;
       return 0;
     }
-
     function monthDays(year, month) {
       return (LUNAR_INFO[year - 1900] & (0x10000 >> month)) ? 30 : 29;
     }
-
     function lunarYearDays(year) {
       let total = 348;
       for (let i = 1; i <= 12; i++) {
@@ -480,21 +580,17 @@
 
     function solarToLunar(dateObj) {
       const calcDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      if (dateObj.getHours() >= 23) {
-        calcDate.setDate(calcDate.getDate() + 1);
-      }
+      if (dateObj.getHours() >= 23) calcDate.setDate(calcDate.getDate() + 1);
       const baseDate = new Date(1900, 0, 31);
       let offset = Math.round((calcDate - baseDate) / 86400000);
       if (offset < 0 || offset > 73382) {
         return { lunarYear: 2026, lunarMonth: 10, lunarDay: 23, isLeap: false };
       }
-
       let year = 1900;
       while (year <= 2100 && offset >= lunarYearDays(year)) {
         offset -= lunarYearDays(year);
         year++;
       }
-
       const leap = leapMonth(year);
       let isLeap = false;
       let month = 1;
@@ -512,7 +608,6 @@
         if (isLeap && month === leap) isLeap = false;
         month++;
       }
-
       return { lunarYear: year, lunarMonth: month, lunarDay: offset + 1, isLeap };
     }
 
@@ -521,20 +616,22 @@
       return DIA_CHI_GIO[idx];
     }
 
-    function pad(n) {
-      return String(n).padStart(2, "0");
-    }
+    function pad(n) { return String(n).padStart(2, "0"); }
 
     function toInputValue(dateObj) {
       return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
     }
 
+    let currentState = null;
+
     function runCalculation() {
+      document.getElementById("errBox").textContent = "";
       const val = document.getElementById("dtInput").value;
       const dt = val ? new Date(val) : new Date();
       const topic = document.getElementById("topicSelect").value;
       const topicLabel = document.getElementById("topicSelect").selectedOptions[0].text;
-      const question = document.getElementById("questionInput").value.trim() || "Xin luận giải tổng quan tình huống hiện tại và hướng hành động phù hợp.";
+      const rawQuestion = document.getElementById("questionInput").value.trim();
+      const question = rawQuestion || `Phân tích chi tiết trường hợp "${topicLabel}" tại thời điểm hiện tại: có thuận lợi hay trở ngại gì, nên xử lý ra sao?`;
 
       const lunar = solarToLunar(dt);
       const chiGio = getHourChi(dt.getHours());
@@ -564,28 +661,34 @@
       `;
 
       document.getElementById("cungThang").textContent = cungThang.name;
+      document.getElementById("subThang").textContent  = `${cungThang.element} • ${cungThang.nature.split(" ")[0]}`;
       document.getElementById("cungNgay").textContent  = cungNgay.name;
+      document.getElementById("subNgay").textContent   = `${cungNgay.element} • ${cungNgay.nature.split(" ")[0]}`;
       document.getElementById("cungGio").textContent   = cungGio.name;
+      document.getElementById("subGio").textContent    = `${cungGio.element} • ${cungGio.nature.split(" ")[0]}`;
 
       const ctxText = cungGio.contexts[topic] || cungGio.meaning;
+      const transitionNote = `${cungThang.name} (nền tảng) → ${cungNgay.name} (diễn biến) → ${cungGio.name} (kết quả chốt)`;
+
       document.getElementById("detailBox").innerHTML = `
+        <div><strong>Mạch 3 tầng:</strong> ${transitionNote}</div>
         <div><strong>Cung chốt hạ:</strong> ${cungGio.name} — <em>${cungGio.nature}</em></div>
         <div><strong>Ngũ hành &amp; Tương tác:</strong> Cung hành ${elCung} | ${relation}</div>
         <div><strong>Phương vị gợi ý:</strong> ${cungGio.direction}</div>
         <div class="poem">"${cungGio.poem}"</div>
-        <div><strong>Luận theo chủ đề (${topicLabel}):</strong> ${ctxText}</div>
-        <div><strong>Khuyến nghị:</strong> ${cungGio.advice}</div>
+        <div><strong>Gợi ý theo loại tình huống (${topicLabel}):</strong> ${ctxText}</div>
+        <div><strong>Nguyên tắc ứng xử:</strong> ${cungGio.advice}</div>
       `;
 
       const payload = {
-        system: "Luc_Nham_Tieu_Don",
+        system: "Luc_Nham_Tieu_Don_v2",
         solar_datetime: solarStr,
         lunar_date: lunarStr,
         hour_chi: hourStr,
         progression: {
-          cung_thang_boi_canh: cungThang.name,
-          cung_ngay_dien_bien: cungNgay.name,
-          cung_gio_ket_qua: cungGio.name
+          cung_thang_nen_tang: { name: cungThang.name, element: cungThang.element, meaning: cungThang.meaning },
+          cung_ngay_dien_bien: { name: cungNgay.name, element: cungNgay.element, meaning: cungNgay.meaning },
+          cung_gio_ket_qua: { name: cungGio.name, element: cungGio.element, nature: cungGio.nature, meaning: cungGio.meaning }
         },
         ngu_hanh_cung_gio: {
           cung_element: elCung,
@@ -593,24 +696,84 @@
           interaction: relation
         },
         direction: cungGio.direction,
-        topic: topicLabel,
-        question
+        selected_topic: topicLabel,
+        topic_focus: TOPIC_ANGLES[topic] || TOPIC_ANGLES.tinh_huong_khac,
+        user_question: question
       };
 
-      const promptText = `Bạn là chuyên gia phân tích Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm) và Ngũ hành Á Đông.
-Hãy luận giải tình huống sau dựa trên dữ liệu đã được hệ thống tính toán chuẩn xác bên dưới (không tự đổi ngày Âm lịch hay đổi tên cung).
+      const promptText = `Bạn là chuyên gia phân tích Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm) và Ngũ hành Á Đông, chuyên luận giải chi tiết theo từng trường hợp thực tế.
+Tuyệt đối không tự tính lại ngày Âm lịch hay đổi cung kết quả từ hệ thống. Không trả lời sáo rỗng hay lặp lại một mẫu chung cho mọi câu hỏi.
 
-DỮ LIỆU QUẺ (JSON):
+DỮ LIỆU QUẺ ĐÃ TÍNH (JSON):
 ${JSON.stringify(payload, null, 2)}
 
-YÊU CẦU LUẬN GIẢI:
-1. Phân tích sự chuyển biến 3 tầng: Bối cảnh (${cungThang.name}) -> Diễn biến (${cungNgay.name}) -> Kết quả chốt (${cungGio.name}).
-2. Đánh giá tác động của tương tác Ngũ hành (${relation}) và phương vị (${cungGio.direction}).
-3. Trả lời trực diện câu hỏi/tình huống của người dùng một cách sắc bén, thực tế, mạch lạc.
-4. Kết thúc bằng 3 gạch đầu dòng "Hành động & Ứng xử nên làm" mang tính xây dựng.`;
+YÊU CẦU LUẬN GIẢI CHUYÊN SÂU CHO TÌNH HUỐNG CỤ THỂ NÀY:
+1. Trả lời thẳng vào câu hỏi/tình huống cụ thể: "${question}" (ưu tiên ngữ cảnh thực tế của câu hỏi hơn là nhãn chủ đề nếu có chênh lệch).
+2. Phân tích rõ mạch chuyển biến qua 3 mốc: Tháng (${cungThang.name}) -> Ngày (${cungNgay.name}) -> Giờ (${cungGio.name}), giải thích vì sao sự việc đi theo chiều hướng đó.
+3. Đánh giá tác động thực tế của tương tác Ngũ hành (${relation}) và phương vị (${cungGio.direction}) đối với đúng tình huống này.
+4. Bóc tách riêng các khía cạnh sát tình huống:
+   - Điểm thuận lợi / yếu tố có thể tận dụng
+   - Điểm nghẽn / rủi ro cần cảnh giác
+   - Kịch bản / khả năng xảy ra
+5. Đưa ra danh sách hành động cụ thể, thực tế (từng bước rõ ràng, tránh nói chung chung).`;
 
       document.getElementById("promptOutput").textContent = promptText;
       document.getElementById("copyStatus").textContent = "";
+      currentState = { promptText, question, topicLabel, cungGio };
+    }
+
+    async function askGeminiDirect() {
+      const errBox = document.getElementById("errBox");
+      errBox.textContent = "";
+      if (!currentState) runCalculation();
+
+      const apiKey = document.getElementById("apiKeyInput").value.trim();
+      const remember = document.getElementById("rememberKey").checked;
+      if (remember && apiKey) {
+        localStorage.setItem("gemini_api_key_lntd", apiKey);
+      } else if (!remember) {
+        localStorage.removeItem("gemini_api_key_lntd");
+      }
+
+      if (!apiKey) {
+        errBox.textContent = "Vui lòng nhập Gemini API Key (hoặc dùng nút Copy Toàn Bộ Prompt để dán sang AI thủ công).";
+        return;
+      }
+
+      const btnAI = document.getElementById("btnAskAI");
+      const aiBox = document.getElementById("aiBox");
+      const aiText = document.getElementById("aiResultText");
+
+      btnAI.disabled = true;
+      btnAI.textContent = "Đang luận giải chi tiết...";
+      aiBox.classList.add("active");
+      aiText.textContent = "AI đang phân tích mạch 3 tầng, Ngũ hành và tình huống cụ thể của bạn...";
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: currentState.promptText }] }]
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          throw new Error(data.error?.message || `HTTP ${res.status}`);
+        }
+
+        const out = data.candidates?.[0]?.content?.parts?.[0]?.text || "Không nhận được nội dung phản hồi.";
+        aiText.textContent = out;
+      } catch (err) {
+        aiText.textContent = "Chưa gọi được API trực tiếp: " + err.message + "
+
+Bạn vẫn có thể bấm Copy Toàn Bộ Prompt ở mục 3 để dán sang Gemini.";
+      } finally {
+        btnAI.disabled = false;
+        btnAI.textContent = "Luận Giải Chuyên Sâu Bằng Gemini AI Ngay";
+      }
     }
 
     document.getElementById("btnCalc").addEventListener("click", runCalculation);
@@ -618,6 +781,7 @@ YÊU CẦU LUẬN GIẢI:
       document.getElementById("dtInput").value = toInputValue(new Date());
       runCalculation();
     });
+    document.getElementById("btnAskAI").addEventListener("click", askGeminiDirect);
     document.getElementById("btnCopy").addEventListener("click", async () => {
       const txt = document.getElementById("promptOutput").textContent;
       try {
@@ -628,7 +792,11 @@ YÊU CẦU LUẬN GIẢI:
       }
     });
 
-    // Khởi tạo với thời gian thực
+    const savedKey = localStorage.getItem("gemini_api_key_lntd");
+    if (savedKey) {
+      document.getElementById("apiKeyInput").value = savedKey;
+    }
+
     document.getElementById("dtInput").value = toInputValue(new Date());
     runCalculation();
   </script>
