@@ -561,6 +561,78 @@ table.month-table tr.is-today td:first-child::after {
   padding: 6px 10px;
   font-size: 0.82rem;
 }
+.preset-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.preset-chip {
+  background: var(--surface-2);
+  color: #cbd5e1;
+  border: 1px solid var(--border);
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: 0.14s ease;
+}
+
+.preset-chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: rgba(229, 181, 92, 0.09);
+}
+
+.left-extra-box {
+  margin-top: 16px;
+  background: #131720;
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--info);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 10px;
+  font-size: 0.86rem;
+}
+
+.left-extra-title {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--info);
+  letter-spacing: 0.2px;
+}
+
+.tuong-row {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+}
+
+.tuong-row strong {
+  color: var(--accent);
+}
+
+.hour-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.hour-chip {
+  background: rgba(56, 193, 114, 0.12);
+  color: #4ade80;
+  border: 1px solid rgba(56, 193, 114, 0.28);
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
   </style>
 </head>
 <body>
@@ -615,11 +687,16 @@ table.month-table tr.is-today td:first-child::after {
         <label for="questionInput">Câu hỏi &amp; chi tiết bối cảnh thực tế</label>
         <textarea id="questionInput" placeholder="Ví dụ: Giao dịch mua bán/ký hợp đồng hôm nay có chốt được không, bên nào đang nắm thế chủ động, có rủi ro gì về giá hay giấy tờ không?"></textarea>
 
+        <label>Câu hỏi mẫu nhanh (bấm để điền vào ô câu hỏi)</label>
+        <div class="preset-bar" id="presetBar"></div>
+
         <div class="btn-row">
           <button class="btn-primary" id="btnCalc">Bấm Độn &amp; Sinh Prompt</button>
           <button class="btn-secondary" id="btnNow">Giờ Hiện Tại</button>
           <button class="btn-secondary" id="btnSaveLog">Lưu Vào Nhật Ký</button>
         </div>
+
+        <div class="left-extra-box" id="leftExtraBox"></div>
       </div>
 
       <div class="card">
@@ -1611,6 +1688,8 @@ function runCalculation(animateHand = false) {
     <div><strong>Nguyên tắc ứng xử:</strong> ${cungGio.advice}</div>
   `;
 
+  renderLeftExtraBox(cungThang, cungNgay, cungGio, dayHourEval);
+
   document.getElementById("goodBadBox").innerHTML = `
     <div><strong>Đánh giá Ngày (${dayHourEval.dayCanChi} — Hành ${dayHourEval.dayElement}):</strong> <em>${dayHourEval.dayVerdict}</em> • Trực <strong>${dayHourEval.trucName}</strong> (${dayHourEval.trucRating}) • Ngày <strong>${dayHourEval.dayGod.name}</strong> (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})</div>
     <div><strong>Lưu ý Trực ngày:</strong> ${dayHourEval.trucNote}</div>
@@ -1784,6 +1863,7 @@ document.getElementById("btnNow").addEventListener("click", () => {
   document.getElementById("dtInput").value = toInputValue(new Date());
   runCalculation(true);
 });
+document.getElementById("topicSelect").addEventListener("change", () => { renderTopicPresets(); runCalculation(false); });
 document.getElementById("birthYearInput").addEventListener("change", () => runCalculation(false));
 document.getElementById("promptModeSelect").addEventListener("change", () => runCalculation(false));
 
@@ -1843,8 +1923,87 @@ document.getElementById("btnCopy").addEventListener("click", async () => {
   }
 });
 
+const TOPIC_PRESETS = {
+  giao_dich_dam_phan: [
+    "Giao dịch/ký hợp đồng hôm nay có chốt được không, có rủi ro gì về giá hay điều khoản?",
+    "Đàm phán hôm nay bên nào nắm thế chủ động, nên chốt ngay hay chờ thêm?"
+  ],
+  dau_tu_tai_chinh: [
+    "Dòng tiền và quyết định đầu tư/kinh doanh lúc này có thuận lợi hay dễ vướng rủi ro?",
+    "Nên vào tiền/triển khai lúc này hay giữ vốn quan sát thêm?"
+  ],
+  cong_viec_du_an: [
+    "Triển khai công việc/dự án hôm nay có suôn sẻ không, điểm nghẽn nằm ở đâu?",
+    "Trao đổi/xin phê duyệt hôm nay phản hồi thế nào, cần ưu tiên bước gì trước?"
+  ],
+  tim_do_mat: [
+    "Đồ thất lạc đang ở khu vực/hướng nào, khả năng tìm thấy nhanh hay dễ bị cất lẫn?",
+    "Đồ rơi nằm ở đâu, có qua tay người khác không và nên tìm theo thứ tự nào?"
+  ],
+  tim_nguoi_gap_go: [
+    "Hẹn gặp hoặc liên lạc đối phương lúc này có thuận lợi hay dễ bị trễ/đổi lịch?",
+    "Đối phương hiện có động thái ra sao, nên chủ động nhắn/gọi hay chờ phản hồi?"
+  ],
+  xuat_hanh_di_chuyen: [
+    "Xuất hành/di chuyển hôm nay có thông suốt không, cần lưu ý mốc giờ hay rủi ro gì?",
+    "Chuyến đi hôm nay có phát sinh trì hoãn hoặc đổi kế hoạch giữa chừng không?"
+  ],
+  tinh_cam_quan_he: [
+    "Mở lời/trao đổi hóa giải hiểu lầm lúc này có thuận lợi hay dễ căng thẳng thêm?",
+    "Cảm xúc và thái độ của đối phương hiện ra sao, nên trò chuyện theo hướng nào?"
+  ],
+  tinh_huong_khac: [
+    "Tình huống này hiện nghiêng về thuận lợi hay trở ngại, yếu tố nào chi phối mạnh nhất?",
+    "Nên xử lý sự việc này ngay hay lùi lại khung giờ/ngày khác cho chắc?"
+  ]
+};
+
+function renderTopicPresets() {
+  const topic = document.getElementById("topicSelect").value;
+  const bar = document.getElementById("presetBar");
+  const list = TOPIC_PRESETS[topic] || TOPIC_PRESETS.tinh_huong_khac;
+  bar.innerHTML = list.map((q, i) =>
+    `<button type="button" class="preset-chip" data-preset-idx="${i}">${q}</button>`
+  ).join("");
+  bar.querySelectorAll("[data-preset-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const qText = list[Number(btn.dataset.presetIdx)];
+      document.getElementById("questionInput").value = qText;
+      runCalculation(true);
+    });
+  });
+}
+
+function renderLeftExtraBox(cungThang, cungNgay, cungGio, dayHourEval) {
+  const box = document.getElementById("leftExtraBox");
+  const chipsHtml = dayHourEval.goodHoursList
+    .map(hStr => `<span class="hour-chip">${hStr}</span>`)
+    .join("");
+
+  box.innerHTML = `
+    <div class="left-extra-title">Tượng 3 Tầng Chi Tiết &amp; Khung Giờ Hoàng Đạo</div>
+    <div class="tuong-row">
+      <strong>Tượng Vật thể / Không gian (${cungGio.name}):</strong> ${cungGio.tuong.vat_the}
+    </div>
+    <div class="tuong-row">
+      <strong>Tượng Nhân sự / Động thái (${cungGio.name}):</strong> ${cungGio.tuong.nhan_su}
+    </div>
+    <div class="tuong-row">
+      <strong>Mạch nhịp 3 tầng:</strong>
+      <div>• Tháng (${cungThang.name}): ${cungThang.pace}</div>
+      <div>• Ngày (${cungNgay.name}): ${cungNgay.pace}</div>
+      <div>• Giờ (${cungGio.name}): ${cungGio.pace}</div>
+    </div>
+    <div>
+      <strong style="color:#4ade80;font-size:0.82rem;">Giờ Hoàng đạo thuận lợi trong ngày (${dayHourEval.dayCanChi}):</strong>
+      <div class="hour-chips">${chipsHtml}</div>
+    </div>
+  `;
+}
+
 // Khởi tạo
 document.getElementById("dtInput").value = toInputValue(new Date());
+renderTopicPresets();
 renderHistoryList();
 runCalculation(false);
   </script>
