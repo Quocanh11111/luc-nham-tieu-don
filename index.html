@@ -254,7 +254,7 @@
         <h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
         <p>Tính chuẩn Âm lịch &amp; 3 tầng Cung (Tháng – Ngày – Giờ), xuất Prompt luận giải sát từng tình huống</p>
       </div>
-      <div class="badge">v2.1 • Clean Prompt Engine</div>
+      <div class="badge">v2.2 • Deep Divination Engine</div>
     </header>
 
     <div class="grid-2">
@@ -317,7 +317,7 @@
         <span class="copied" id="copyStatus"></span>
       </h2>
       <p style="font-size: 0.85rem; color: var(--muted);">
-        Prompt bóc tách đúng từng khía cạnh riêng của tình huống bạn hỏi, phân tích mạch chuyển biến 3 tầng, tương tác Ngũ hành và hướng xử lý cụ thể.
+        Prompt tích hợp luật suy luận 3 tầng, trọng số Ngũ hành, bộ tượng theo từng cung và khuôn luận giải có kịch bản + hành động thực tế.
       </p>
       <pre class="prompt-out" id="promptOutput"></pre>
       <div class="btn-row">
@@ -371,6 +371,12 @@
     const LUC_NHAM_CUNG = [
       {
         id: 1, name: "Đại An", nature: "Đại Cát (Tĩnh)", element: "Mộc", direction: "Chính Đông",
+        pace: "Chậm, giữ thế, củng cố",
+        tuong: {
+          vat_the: "Đồ dùng cố định, gỗ/cây/vật quen tay, khu vực ít di chuyển, góc yên tĩnh",
+          nhan_su: "Người giữ nguyên tắc, điềm đạm, ít biến động, thiên về bảo toàn",
+          bien_dong: "Tĩnh thủ là chính; nếu ép bứt phá nhanh dễ chững lại hoặc mất thế"
+        },
         summary: "Đặc trưng bởi sự ổn định, giữ nền nếp và tiến triển từ tốn, phù hợp củng cố thay vì bứt phá nóng vội.",
         meaning: "Vững vàng, bình an, chậm mà chắc, giữ nguyên hiện trạng thì tốt.",
         advice: "Không nên vội vàng biến động lớn; làm chắc từng bước và giữ vững lập trường.",
@@ -387,6 +393,12 @@
       },
       {
         id: 2, name: "Lưu Niên", nature: "Bình / Tiểu Hung (Trệ)", element: "Thủy", direction: "Chính Bắc",
+        pace: "Chậm, có độ trễ, vướng việc cũ",
+        tuong: {
+          vat_the: "Vật bị che khuất, cất lẫn, liên quan nước/ẩm/khu vực lưu trữ cũ hoặc đồ cầm nhầm",
+          nhan_su: "Người bận việc cũ, chần chừ, khó quyết ngay, còn vướng bận chuyện trước đó",
+          bien_dong: "Dễ trễ hẹn, kẹt khâu duyệt hoặc lặp lại vấn đề cũ; cần kiên nhẫn tháo gỡ"
+        },
         summary: "Đặc trưng bởi độ trễ, sự dây dưa hoặc vướng việc cũ, cần kiên nhẫn tháo gỡ từng mắt xích.",
         meaning: "Trì hoãn, dây dưa, vướng mắc chuyện cũ, thời cơ chưa chín muồi.",
         advice: "Kiên nhẫn chờ đợi, rà soát lại các vướng mắc tồn đọng trước khi thúc ép kết quả.",
@@ -403,6 +415,12 @@
       },
       {
         id: 3, name: "Tốc Hỷ", nature: "Cát (Động)", element: "Hỏa", direction: "Chính Nam",
+        pace: "Nhanh, phản hồi sớm, dễ biến động nhịp",
+        tuong: {
+          vat_the: "Vật gần tầm mắt, khu vực sáng/nhiều hoạt động, thiết bị/tin nhắn/đồ mang theo người",
+          nhan_su: "Người nhanh nhẹn, thẳng thắn, dễ bốc đồng hoặc đổi ý nhanh khi hứng thú thay đổi",
+          bien_dong: "Tới nhanh nhưng dễ động quá hóa vội; cần chốt rõ chi tiết trước khi quá phấn khởi"
+        },
         summary: "Đặc trưng bởi nhịp độ nhanh, tin tức/phản hồi đến sớm, hợp xử lý gọn gàng nhưng cần giữ tỉnh táo.",
         meaning: "Tin vui đến nhanh, hanh thông bất ngờ, thuận lợi tức thì.",
         advice: "Nắm bắt cơ hội nhanh gọn nhưng vẫn giữ sự tỉnh táo, tránh chủ quan quá đà.",
@@ -419,6 +437,12 @@
       },
       {
         id: 4, name: "Xích Khẩu", nature: "Hung (Xung)", element: "Kim", direction: "Chính Tây",
+        pace: "Va chạm nhanh, dễ căng thẳng qua trao đổi",
+        tuong: {
+          vat_the: "Vật kim loại/thiết bị/giấy tờ/tài sản dễ rơi ở nơi đông người hoặc qua tay nhiều người",
+          nhan_su: "Người nói nhiều, thẳng lời, dễ tranh luận, phòng thủ hoặc nóng tính khi trao đổi",
+          bien_dong: "Dễ sinh lời qua tiếng lại, hiểu lầm câu chữ hoặc tranh chấp quyền lợi/điều khoản"
+        },
         summary: "Đặc trưng bởi sự va chạm trong trao đổi, dễ sinh bất đồng hoặc hiểu lầm nếu thiếu minh bạch.",
         meaning: "Thị phi, tranh cãi, va chạm lời nói, lo âu và trở ngại giao tiếp.",
         advice: "Tiết chế lời nói, kiểm tra kỹ hợp đồng/tin nhắn để tránh hiểu lầm và tranh cãi.",
@@ -435,6 +459,12 @@
       },
       {
         id: 5, name: "Tiểu Cát", nature: "Cát (Hòa)", element: "Mộc", direction: "Tây Nam",
+        pace: "Hài hòa, có lực nâng đỡ, dễ thương lượng",
+        tuong: {
+          vat_the: "Đồ đặt gọn gàng, có sự sắp xếp hoặc liên quan người thứ ba/người thân quen chỉ dẫn",
+          nhan_su: "Người dễ trao đổi, có thiện chí hợp tác hoặc đóng vai trò cầu nối/trung gian",
+          bien_dong: "Thuận lợi cho bàn bạc, dung hòa lợi ích đôi bên và tháo gỡ vướng mắc bằng đối thoại"
+        },
         summary: "Đặc trưng bởi sự hài hòa, dễ thương lượng và có yếu tố hỗ trợ từ xung quanh giúp việc trôi chảy.",
         meaning: "Cát lành vừa phải, có quý nhân phù trợ, hợp tác thương lượng êm đẹp.",
         advice: "Tận dụng sự kết nối, trao đổi cởi mở với người xung quanh để đạt kết quả tốt.",
@@ -451,6 +481,12 @@
       },
       {
         id: 6, name: "Không Vong", nature: "Đại Hung (Hư)", element: "Thổ", direction: "Trung Cung",
+        pace: "Hư ảo, thiếu chắc chắn, dễ đổi hướng phút chót",
+        tuong: {
+          vat_the: "Khu vực trống/chuyển chỗ, dễ lạc mất/hư hại hoặc thông tin vị trí chưa khớp thực tế",
+          nhan_su: "Người thiếu cam kết rõ, khó nắm bắt, vắng mặt hoặc lời hứa chưa có căn cứ chắc chắn",
+          bien_dong: "Dễ hụt hơi, kế hoạch chưa đủ dữ liệu chốt hoặc kỳ vọng lệch so với thực tế"
+        },
         summary: "Đặc trưng bởi sự thiếu chắc chắn, thông tin chưa rõ thực chất hoặc kế hoạch dễ đổi hướng phút chót.",
         meaning: "Trống rỗng, hư ảo, kế hoạch dễ dang dở, thông tin thiếu thực chất.",
         advice: "Tạm hoãn quyết định quan trọng hoặc đầu tư lớn; xác minh kỹ tính thực tế.",
@@ -612,19 +648,34 @@
         <div><strong>Ngũ hành &amp; Tương tác:</strong> Cung hành ${elCung} | ${relation}</div>
         <div><strong>Phương vị gợi ý:</strong> ${cungGio.direction}</div>
         <div class="summary-note">${cungGio.summary}</div>
+        <div><strong>Tượng nổi bật (Cung Giờ):</strong> Nhịp ${cungGio.pace.toLowerCase()} • ${cungGio.tuong.bien_dong}</div>
         <div><strong>Gợi ý theo loại tình huống (${topicLabel}):</strong> ${ctxText}</div>
         <div><strong>Nguyên tắc ứng xử:</strong> ${cungGio.advice}</div>
       `;
 
       const payload = {
-        system: "Luc_Nham_Tieu_Don_v2.1",
+        system: "Luc_Nham_Tieu_Don_v2.2",
         solar_datetime: solarStr,
         lunar_date: lunarStr,
         hour_chi: hourStr,
+        reasoning_rules: {
+          layer_weights: "Thang = nền/môi trường kéo dài; Ngay = diễn biến/hành động trong ngày; Gio = trạng thái chốt/nhịp ngay lúc hỏi (trọng số cao nhất cho kết quả gần)",
+          five_elements_logic: "Cung sinh Gio = chủ động sinh lợi/tiêu hao lực; Gio sinh Cung = được thời thế/ngoại lực nâng đỡ; Cung khac Gio = chi phối nhưng tốn sức; Gio khac Cung = hoàn cảnh/đối phương gây sức ép ngược",
+          dynamics_check: "Đánh giá Tĩnh - Động - Hư - Thực (ví dụ: Tốc Hỷ nhanh nhưng dễ động quá hóa vội; Đại An chắc nhưng dễ trì/chậm; Không Vong dễ hụt hơi hoặc thiếu thực chất)"
+        },
         progression: {
-          cung_thang_nen_tang: { name: cungThang.name, element: cungThang.element, meaning: cungThang.meaning },
-          cung_ngay_dien_bien: { name: cungNgay.name, element: cungNgay.element, meaning: cungNgay.meaning },
-          cung_gio_ket_qua: { name: cungGio.name, element: cungGio.element, nature: cungGio.nature, meaning: cungGio.meaning }
+          cung_thang_nen_tang: {
+            name: cungThang.name, element: cungThang.element, pace: cungThang.pace,
+            meaning: cungThang.meaning, tuong: cungThang.tuong
+          },
+          cung_ngay_dien_bien: {
+            name: cungNgay.name, element: cungNgay.element, pace: cungNgay.pace,
+            meaning: cungNgay.meaning, tuong: cungNgay.tuong
+          },
+          cung_gio_ket_qua: {
+            name: cungGio.name, element: cungGio.element, nature: cungGio.nature, pace: cungGio.pace,
+            meaning: cungGio.meaning, tuong: cungGio.tuong
+          }
         },
         ngu_hanh_cung_gio: {
           cung_element: elCung,
@@ -637,21 +688,23 @@
         user_question: question
       };
 
-      const promptText = `Bạn là chuyên gia phân tích Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm) và Ngũ hành Á Đông, chuyên luận giải chi tiết theo từng trường hợp thực tế.
-Tuyệt đối không tự tính lại ngày Âm lịch hay đổi cung kết quả từ hệ thống. Không trả lời sáo rỗng hay lặp lại một mẫu chung cho mọi câu hỏi.
+      const promptText = `Bạn là chuyên gia luận giải thuật số phương Đông và Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm), suy luận theo hệ luật Ngũ hành, Tượng số và mạch diễn biến thực tế.
+Tuyệt đối không tự tính lại ngày Âm lịch hay đổi tên Cung kết quả từ hệ thống. Không trả lời sáo rỗng, không phán một chiều tuyệt đối hay lặp lại một mẫu chung cho mọi câu hỏi.
 
-DỮ LIỆU QUẺ ĐÃ TÍNH (JSON):
+DỮ LIỆU QUẺ & LUẬT SUY LUẬN ĐÃ TÍNH (JSON):
 ${JSON.stringify(payload, null, 2)}
 
 YÊU CẦU LUẬN GIẢI CHUYÊN SÂU CHO TÌNH HUỐNG CỤ THỂ NÀY:
-1. Trả lời thẳng vào câu hỏi/tình huống cụ thể: "${question}" (ưu tiên ngữ cảnh thực tế của câu hỏi hơn là nhãn chủ đề nếu có chênh lệch).
-2. Phân tích rõ mạch chuyển biến qua 3 mốc: Tháng (${cungThang.name}) -> Ngày (${cungNgay.name}) -> Giờ (${cungGio.name}), giải thích vì sao sự việc đi theo chiều hướng đó.
-3. Đánh giá tác động thực tế của tương tác Ngũ hành (${relation}) và phương vị (${cungGio.direction}) đối với đúng tình huống này.
-4. Bóc tách riêng các khía cạnh sát tình huống:
-   - Điểm thuận lợi / yếu tố có thể tận dụng
-   - Điểm nghẽn / rủi ro cần cảnh giác
-   - Kịch bản / khả năng xảy ra
-5. Đưa ra danh sách hành động cụ thể, thực tế (từng bước rõ ràng, tránh nói chung chung).`;
+1. Kết luận trực tiếp: Trả lời thẳng vào câu hỏi "${question}" (ưu tiên ngữ cảnh thực tế của câu hỏi hơn nhãn chủ đề nếu có chênh lệch). Nêu rõ tình thế hiện tại đang nghiêng về thuận lợi, cản trở hay giằng co, kèm mức độ chắc chắn.
+2. Phân tích mạch chuyển biến 3 tầng: Giải thích sự dịch chuyển từ Tháng (${cungThang.name}) -> Ngày (${cungNgay.name}) -> Giờ (${cungGio.name}). Chỉ ra tầng nào đóng vai trò chi phối chính, nhịp độ nhanh/chậm/trễ/hư thực ra sao và có sự đảo chiều/đứt gãy nào giữa chừng không.
+3. Luận giải Ngũ hành & Phương vị: Phân tích tác động của quan hệ Ngũ hành (${relation}) và hướng/vị trí gợi ý (${cungGio.direction}) lên đúng sự việc đang hỏi (yếu tố nào đang sinh, hỗ trợ, gây sức ép hoặc cản trở).
+4. Bóc tách tượng & rủi ro theo tình huống:
+   - Tượng sự việc, không gian/vật thể/thông tin và động thái các bên liên quan
+   - Điểm thuận lợi / đòn bẩy có thể tận dụng
+   - Điểm nghẽn / rủi ro dễ vấp (lời nói, giấy tờ, tiến độ, thông tin, chi phí, sự đổi ý...)
+5. Kịch bản & Hành động thực tế:
+   - Kịch bản chính (xác suất cao nhất) & điều kiện để kịch bản đó xảy ra; kèm kịch bản phụ nếu có biến số đổi chiều
+   - Các bước hành động cụ thể, thực tế nên làm ngay (nêu thứ tự ưu tiên và điểm cần kiểm chứng trước khi quyết định).`;
 
       document.getElementById("promptOutput").textContent = promptText;
       document.getElementById("copyStatus").textContent = "";
