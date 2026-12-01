@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lục Nhâm Tiểu Độn v3.0 — Bấm Độn, Lịch Vạn Niên &amp; Prompt Engine</title>
+  <title>Lục Nhâm Tiểu Độn v3.5 — Bấm Độn, Lịch Vạn Niên &amp; Prompt Engine</title>
   <style>
 :root {
   --bg: #0f1117;
@@ -633,6 +633,28 @@ table.month-table tr.is-today td:first-child::after {
   font-size: 0.76rem;
   font-weight: 600;
 }
+.co-hoc-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+@media (max-width: 640px) {
+  .co-hoc-grid { grid-template-columns: 1fr; }
+}
+
+.co-hoc-item {
+  background: #131720;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+  font-size: 0.82rem;
+}
+
+.co-hoc-item strong {
+  color: var(--accent);
+}
   </style>
 </head>
 <body>
@@ -642,7 +664,7 @@ table.month-table tr.is-today td:first-child::after {
         <h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
         <p>Mô phỏng 6 cung trực quan, lọc ngày tốt xấu theo tuổi, điều hướng tháng Âm lịch, nhật ký quẻ &amp; Prompt Engine</p>
       </div>
-      <div class="badge">v3.0 • Full Suite (Bàn Tay 6 Cung, Hợp Tuổi, Nhật Ký &amp; Prompt)</div>
+      <div class="badge">v3.5 • Lịch Cổ Học Mở Rộng (Tiết Khí, Nhị Thập Bát Tú, Sao Tốt/Xấu &amp; Hướng Xuất Hành)</div>
     </header>
 
     <section class="today-banner" id="todayBanner">
@@ -810,7 +832,7 @@ table.month-table tr.is-today td:first-child::after {
       <div id="historyList" class="history-list"></div>
     </div>
 
-    <footer>by quốc anh • v3.0</footer>
+    <footer>by quốc anh • v3.5</footer>
   </div>
 
   <script>
@@ -1690,11 +1712,32 @@ function runCalculation(animateHand = false) {
 
   renderLeftExtraBox(cungThang, cungNgay, cungGio, dayHourEval);
 
+  const solarTerm = getSolarTermInfo(dt);
+  const tu28 = getNhiThapBatTu(dt);
+  const canIdxDay = CAN_NAMES.indexOf(dayCanChi.canName);
+  const taiThan = canIdxDay >= 0 ? TAI_THAN_DIR[canIdxDay] : "Đông Nam";
+  const hyThan = canIdxDay >= 0 ? HY_THAN_DIR[canIdxDay] : "Đông Bắc";
+  const dayStars = getDayStarsByMonth(m, dayCanChi.chiIdx);
+
   document.getElementById("goodBadBox").innerHTML = `
     <div><strong>Đánh giá Ngày (${dayHourEval.dayCanChi} — Hành ${dayHourEval.dayElement}):</strong> <em>${dayHourEval.dayVerdict}</em> • Trực <strong>${dayHourEval.trucName}</strong> (${dayHourEval.trucRating}) • Ngày <strong>${dayHourEval.dayGod.name}</strong> (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})</div>
     <div><strong>Lưu ý Trực ngày:</strong> ${dayHourEval.trucNote}</div>
     <div><strong>Đánh giá Giờ đang chọn (${hourStr}):</strong> <em>${dayHourEval.hourVerdict}</em> (${dayHourEval.hourZodiacLabel})</div>
     <div><strong>Giờ Hoàng đạo trong ngày:</strong> ${dayHourEval.goodHoursList.join(", ")}</div>
+    <div class="co-hoc-grid">
+      <div class="co-hoc-item">
+        <strong>Tiết khí:</strong> ${solarTerm.current} <span style="color:var(--muted);">(kế: ${solarTerm.next})</span>
+      </div>
+      <div class="co-hoc-item">
+        <strong>Nhị Thập Bát Tú:</strong> Sao <strong>${tu28.name}</strong> (${tu28.element}, ${tu28.animal}) — <span style="color:${tu28.good ? "#4ade80" : "#f87171"};">${tu28.good ? "Cát tú" : "Hung tú"}</span>: ${tu28.note}
+      </div>
+      <div class="co-hoc-item">
+        <strong>Hướng xuất hành:</strong> Tài Thần <strong>${taiThan}</strong> • Hỷ Thần <strong>${hyThan}</strong>
+      </div>
+      <div class="co-hoc-item">
+        <strong>Sao tốt / xấu:</strong> <span style="color:#4ade80;">${dayStars.goodStars.join("; ")}</span> • <span style="color:#f87171;">${dayStars.badStars.join("; ")}</span>
+      </div>
+    </div>
   `;
 
   const payload = {
@@ -1708,6 +1751,10 @@ function runCalculation(animateHand = false) {
       day_verdict: dayHourEval.dayVerdict,
       day_god: `${dayHourEval.dayGod.name} (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})`,
       truc_12: `${dayHourEval.trucName} (${dayHourEval.trucRating}) - ${dayHourEval.trucNote}`,
+      solar_term: `${solarTerm.current} (tiết kế tiếp: ${solarTerm.next})`,
+      nhi_thap_bat_tu: `Sao ${tu28.name} (${tu28.element}, ${tu28.animal}) - ${tu28.good ? "Cát tú" : "Hung tú"}: ${tu28.note}`,
+      travel_directions: `Tài Thần: ${taiThan} | Hỷ Thần: ${hyThan}`,
+      stars_summary: `Sao tốt: ${dayStars.goodStars.join("; ")} | Sao xấu/lưu ý: ${dayStars.badStars.join("; ")}`,
       hour_verdict: `${dayHourEval.hourVerdict} (${dayHourEval.hourZodiacLabel})`,
       hoang_dao_hours_in_day: dayHourEval.goodHoursList
     },
@@ -1756,6 +1803,141 @@ function runCalculation(animateHand = false) {
     cungGioName: cungGio.name,
     cungGioNature: cungGio.nature,
     outcomeNote: ""
+  };
+}
+
+// --- Tiết khí xấp xỉ theo ngày Dương lịch (MM-DD -> tên tiết khí) ---
+const SOLAR_TERMS = [
+  { md: "01-05", name: "Tiểu hàn" },
+  { md: "01-20", name: "Đại hàn" },
+  { md: "02-04", name: "Lập xuân" },
+  { md: "02-19", name: "Vũ thủy" },
+  { md: "03-05", name: "Kinh trập" },
+  { md: "03-20", name: "Xuân phân" },
+  { md: "04-05", name: "Thanh minh" },
+  { md: "04-20", name: "Cốc vũ" },
+  { md: "05-05", name: "Lập hạ" },
+  { md: "05-21", name: "Tiểu mãn" },
+  { md: "06-06", name: "Mang chủng" },
+  { md: "06-21", name: "Hạ chí" },
+  { md: "07-07", name: "Tiểu thử" },
+  { md: "07-23", name: "Đại thử" },
+  { md: "08-07", name: "Lập thu" },
+  { md: "08-23", name: "Xử thử" },
+  { md: "09-07", name: "Bạch lộ" },
+  { md: "09-23", name: "Thu phân" },
+  { md: "10-08", name: "Hàn lộ" },
+  { md: "10-23", name: "Sương giáng" },
+  { md: "11-07", name: "Lập đông" },
+  { md: "11-22", name: "Tiểu tuyết" },
+  { md: "12-07", name: "Đại tuyết" },
+  { md: "12-22", name: "Đông chí" }
+];
+
+function getSolarTermInfo(dateObj) {
+  const md = `${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}`;
+  let current = { name: "Đông chí", md: "12-22" };
+  let nextTerm = SOLAR_TERMS[0];
+
+  for (let i = 0; i < SOLAR_TERMS.length; i++) {
+    if (md >= SOLAR_TERMS[i].md) {
+      current = SOLAR_TERMS[i];
+      nextTerm = SOLAR_TERMS[(i + 1) % SOLAR_TERMS.length];
+    }
+  }
+  return {
+    current: current.name,
+    next: `${nextTerm.name} (khoảng ${nextTerm.md.split("-")[1]}/${nextTerm.md.split("-")[0]})`
+  };
+}
+
+// --- Nhị Thập Bát Tú (28 sao theo ngày Can Chi: mỏ neo 2000-01-01 = Mậu Ngọ -> sao Trương (26)) ---
+const NHI_THAP_BAT_TU = [
+  { name: "Giác", element: "Mộc", animal: "Giao long", good: true,  note: "Tốt cho khởi đầu, hôn nhân, xây dựng, xuất hành" },
+  { name: "Cang", element: "Kim", animal: "Rồng",      good: false, note: "Kỵ an táng, khởi công lớn; hợp sửa sang nhỏ" },
+  { name: "Đê",   element: "Thổ", animal: "Lửng",      good: false, note: "Xấu cho cưới gả, xuất hành; cần cẩn trọng" },
+  { name: "Phòng",element: "Nhật",animal: "Thỏ",       good: true,  note: "Sao cát: tốt cho khai trương, giao dịch, cầu tài, cưới hỏi" },
+  { name: "Tâm",  element: "Nguyệt",animal: "Chồn",    good: false, note: "Hung tú: kỵ khởi sự lớn, xuất hành xa, tranh chấp" },
+  { name: "Vĩ",   element: "Hỏa", animal: "Hổ",        good: true,  note: "Sao tốt: hợp khai trương, cầu công danh, sửa sang" },
+  { name: "Ky",   element: "Thủy", animal: "Báo",       good: true,  note: "Tốt cho động thổ, thông cống rãnh, thu hoạch" },
+  { name: "Đẩu",  element: "Mộc", animal: "Cua",       good: true,  note: "Sao cát: tốt cho khai trương, giao dịch, mở mang" },
+  { name: "Ngưu", element: "Kim", animal: "Trâu",      good: false, note: "Xấu cho xuất hành, cưới hỏi; kỵ việc trọng đại" },
+  { name: "Nữ",   element: "Thổ", animal: "Dơi",       good: false, note: "Khó thành việc lớn, dễ trắc trở giấy tờ/giao dịch" },
+  { name: "Hư",   element: "Nhật",animal: "Chuột",     good: false, note: "Hung tú: kỵ khai trương, xuất hành, cầu tài" },
+  { name: "Nguy", element: "Nguyệt",animal: "Én",      good: false, note: "Kỵ đi thuyền/xe xa, khởi công lớn; dễ chênh vênh" },
+  { name: "Thất", element: "Hỏa", animal: "Heo",       good: true,  note: "Sao đại cát: tốt cho xây dựng, khai trương, xuất hành, cưới hỏi" },
+  { name: "Bích", element: "Thủy", animal: "Nhím",      good: true,  note: "Sao cát: tốt mọi việc, nhất là cưới gả, nạp tài, tu tạo" },
+  { name: "Khuê", element: "Mộc", animal: "Sói",       good: true,  note: "Tốt cho khai trương, học tập, thi cử, ký kết" },
+  { name: "Lâu",  element: "Kim", animal: "Chó",       good: true,  note: "Tốt cho xuất hành, sửa chữa, giao dịch vừa tầm" },
+  { name: "Vị",   element: "Thổ", animal: "Trĩ",       good: true,  note: "Sao tốt: thuận lợi cho cầu tài, xây cất, khởi sự" },
+  { name: "Mão",  element: "Nhật",animal: "Gà",        good: false, note: "Xấu cho khởi công, xuất hành; dễ phát sinh thị phi" },
+  { name: "Tất",  element: "Nguyệt",animal: "Quạ",     good: true,  note: "Sao cát: tốt cho xây dựng, xuất hành, cầu phúc" },
+  { name: "Chủy", element: "Hỏa", animal: "Khỉ",       good: false, note: "Hung tú: kỵ khởi công lớn, xuất hành xa, tranh tụng" },
+  { name: "Sâm",  element: "Thủy", animal: "Vượn",      good: true,  note: "Tốt cho khởi sự, giao dịch, xử lý công việc rõ ràng" },
+  { name: "Tỉnh", element: "Mộc", animal: "Dê rừng",   good: true,  note: "Tốt cho trồng trọt, cầu tài, giao dịch bình ổn" },
+  { name: "Quỷ",  element: "Kim", animal: "Dê",        good: false, note: "Kỵ cưới hỏi, khởi công lớn; nên thận trọng lời nói" },
+  { name: "Liễu", element: "Thổ", animal: "Hươu",      good: false, note: "Kỵ xuất hành xa, chôn cất, tranh chấp" },
+  { name: "Tinh", element: "Nhật",animal: "Ngựa",      good: true,  note: "Tốt cho khởi đầu, làm việc gọn, tránh việc lớn mạo hiểm" },
+  { name: "Trương",element:"Nguyệt",animal: "Nai",     good: true,  note: "Sao cát: tốt cho khai trương, xuất hành, cầu tài, cưới gả" },
+  { name: "Dực",  element: "Hỏa", animal: "Rắn",       good: true,  note: "Tốt cho giao dịch, sắp xếp, khởi sự nhẹ nhàng" },
+  { name: "Chẩn", element: "Thủy", animal: "Giun",      good: true,  note: "Sao cát: tốt cho cầu tài, khai trương, xuất hành, hòa giải" }
+];
+
+function getNhiThapBatTu(dateObj) {
+  let y = dateObj.getFullYear();
+  let m = dateObj.getMonth();
+  let d = dateObj.getDate();
+  if (dateObj.getHours() >= 23) {
+    const next = new Date(y, m, d + 1);
+    y = next.getFullYear();
+    m = next.getMonth();
+    d = next.getDate();
+  }
+  const utcDay = Date.UTC(y, m, d);
+  const utcRef = Date.UTC(2000, 0, 1);
+  const diffDays = Math.round((utcDay - utcRef) / 86400000);
+  const idx = ((25 + diffDays) % 28 + 28) % 28;
+  return NHI_THAP_BAT_TU[idx];
+}
+
+// --- Hướng xuất hành Tài Thần & Hỷ Thần theo Thiên Can ngày (0..9) ---
+const TAI_THAN_DIR = [
+  "Đông Nam", "Đông Nam", "Đông", "Đông", "Bắc",
+  "Bắc", "Tây Nam", "Tây Nam", "Tây Bắc", "Tây Bắc"
+];
+const HY_THAN_DIR = [
+  "Đông Bắc", "Tây Bắc", "Tây Nam", "Chính Nam", "Đông Nam",
+  "Đông Bắc", "Tây Bắc", "Tây Nam", "Chính Nam", "Đông Nam"
+];
+
+// --- Sao tốt / xấu tiêu biểu theo Tháng Âm lịch & Địa Chi ngày ---
+function getDayStarsByMonth(lunarMonth, dayChiIdx) {
+  const goodStars = [];
+  const badStars = [];
+
+  // Thiên Đức / Nguyệt Đức / Thiên Hỷ / Tam Hợp theo tháng
+  const thienDucChi = ((lunarMonth + 7) % 12);
+  const nguyetDucCanIdx = (((lunarMonth - 1) % 4) * 2 + 2) % 10;
+  if (dayChiIdx === thienDucChi) goodStars.push("Thiên Đức (cát khí giải hung)");
+  if (dayChiIdx === ((lunarMonth + 3) % 12)) goodStars.push("Thiên Hỷ (hỷ sự, giao tiếp thuận)");
+  if (dayChiIdx === ((lunarMonth + 1) % 12)) goodStars.push("Sinh Khí (vượng khí sinh sôi)");
+  if (dayChiIdx === ((lunarMonth + 5) % 12)) goodStars.push("Ngọc Đường / Cát Tinh (thuận lợi)");
+
+  // Sao xấu phổ biến theo tháng
+  if (dayChiIdx === ((lunarMonth + 6) % 12)) badStars.push("Thiên Hình / Sát Khí (tránh tranh tụng, mạo hiểm)");
+  if (dayChiIdx === ((lunarMonth + 2) % 12)) badStars.push("Thụ Tử / Kỵ Khởi Công (hạn chế việc lớn)");
+  if (dayChiIdx === ((lunarMonth + 9) % 12)) badStars.push("Cô Thần / Bất Lợi (cẩn trọng giấy tờ, đi xa)");
+
+  if (goodStars.length === 0) {
+    goodStars.push(`Nguyệt Đức hợp phương (${CAN_NAMES[nguyetDucCanIdx]} khí — hợp trao đổi minh bạch)`);
+  }
+  if (badStars.length === 0) {
+    badStars.push("Lưu ý tiểu hao/khẩu thiệt nếu vội vàng hoặc thiếu kiểm chứng");
+  }
+
+  return {
+    goodStars: goodStars.slice(0, 2),
+    badStars: badStars.slice(0, 2)
   };
 }
 
