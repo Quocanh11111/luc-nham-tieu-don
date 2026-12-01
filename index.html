@@ -3,370 +3,564 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Lục Nhâm Tiểu Độn — Bấm Độn &amp; Sinh Prompt Chuyên Sâu</title>
+  <title>Lục Nhâm Tiểu Độn v3.0 — Bấm Độn, Lịch Vạn Niên &amp; Prompt Engine</title>
   <style>
-    :root {
-      --bg: #0f1117;
-      --surface: #181c26;
-      --surface-2: #202634;
-      --border: #2c3447;
-      --text: #eef1f6;
-      --muted: #9aa4b8;
-      --accent: #e5b55c;
-      --accent-soft: rgba(229, 181, 92, 0.14);
-      --good: #38c172;
-    }
+:root {
+  --bg: #0f1117;
+  --surface: #181c26;
+  --surface-2: #202634;
+  --border: #2c3447;
+  --text: #eef1f6;
+  --muted: #9aa4b8;
+  --accent: #e5b55c;
+  --accent-soft: rgba(229, 181, 92, 0.14);
+  --good: #38c172;
+  --bad: #ef4444;
+  --info: #38bdf8;
+}
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.55;
-      padding: 20px;
-    }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.55;
+  padding: 20px;
+}
 
-    .container {
-      max-width: 1020px;
-      margin: 0 auto;
-      display: grid;
-      gap: 18px;
-    }
+.container {
+  max-width: 1080px;
+  margin: 0 auto;
+  display: grid;
+  gap: 18px;
+}
 
-    header {
-      background: linear-gradient(135deg, #1b2030, #141822);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px 24px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
+header {
+  background: linear-gradient(135deg, #1b2030, #141822);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
 
-    header h1 {
-      font-size: 1.32rem;
-      color: var(--accent);
-      letter-spacing: 0.3px;
-    }
+header h1 {
+  font-size: 1.32rem;
+  color: var(--accent);
+  letter-spacing: 0.3px;
+}
 
-    header p {
-      font-size: 0.88rem;
-      color: var(--muted);
-    }
+header p {
+  font-size: 0.88rem;
+  color: var(--muted);
+}
 
-    .badge {
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid rgba(229, 181, 92, 0.35);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-    }
+.badge {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border: 1px solid rgba(229, 181, 92, 0.35);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 
-    .grid-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 18px;
-    }
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
 
-    @media (max-width: 800px) {
-      .grid-2 { grid-template-columns: 1fr; }
-    }
+.row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
 
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 20px;
-    }
+@media (max-width: 840px) {
+  .grid-2, .row-2 { grid-template-columns: 1fr; }
+}
 
-    .card h2 {
-      font-size: 1rem;
-      margin-bottom: 14px;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px;
+}
 
-    label {
-      display: block;
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 6px;
-      margin-top: 12px;
-    }
+.card h2 {
+  font-size: 1rem;
+  margin-bottom: 14px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
-    label:first-of-type { margin-top: 0; }
+label {
+  display: block;
+  font-size: 0.84rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+  margin-top: 12px;
+}
 
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 10px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
-      outline: none;
-    }
+.row-2 label { margin-top: 0; }
+label:first-of-type { margin-top: 0; }
 
-    input:focus, select:focus, textarea:focus {
-      border-color: var(--accent);
-    }
+input, select, textarea {
+  width: 100%;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.92rem;
+  outline: none;
+}
 
-    textarea {
-      min-height: 86px;
-      resize: vertical;
-    }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+}
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      margin-top: 16px;
-      flex-wrap: wrap;
-    }
+textarea {
+  min-height: 92px;
+  resize: vertical;
+}
 
-    button {
-      border: none;
-      border-radius: 10px;
-      padding: 10px 16px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: 0.15s ease;
-    }
+.btn-row {
+  display: flex;
+  gap: 10px;
+  margin-top: 16px;
+  flex-wrap: wrap;
+}
 
-    .btn-primary {
-      background: var(--accent);
-      color: #14161c;
-      flex: 1;
-    }
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.15s ease;
+}
 
-    .btn-primary:hover { filter: brightness(1.08); }
+.btn-primary {
+  background: var(--accent);
+  color: #14161c;
+  flex: 1;
+}
 
-    .btn-secondary {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
+.btn-primary:hover { filter: brightness(1.08); }
 
-    .btn-secondary:hover { border-color: var(--accent); }
+.btn-secondary {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
 
-    .time-pill {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 0.88rem;
-      display: grid;
-      gap: 4px;
-    }
+.btn-secondary:hover { border-color: var(--accent); }
 
-    .progression {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin-top: 12px;
-    }
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
 
-    .step-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 11px;
-      text-align: center;
-    }
+.btn-mini {
+  background: rgba(229, 181, 92, 0.15);
+  color: var(--accent);
+  border: 1px solid rgba(229, 181, 92, 0.35);
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 0.76rem;
+}
 
-    .step-box .k {
-      font-size: 0.72rem;
-      color: var(--muted);
-      text-transform: uppercase;
-    }
+.btn-mini:hover { background: rgba(229, 181, 92, 0.26); }
 
-    .step-box .v {
-      font-size: 1.02rem;
-      font-weight: 700;
-      margin-top: 4px;
-      color: var(--accent);
-    }
+.time-pill {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 0.88rem;
+  display: grid;
+  gap: 4px;
+}
 
-    .step-box .sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
+/* Sơ đồ 6 cung bàn tay */
+.hand-panel {
+  margin-top: 12px;
+  background: #131720;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+}
 
-    .result-box {
-      margin-top: 14px;
-      background: var(--surface-2);
-      border-left: 4px solid var(--accent);
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: grid;
-      gap: 8px;
-      font-size: 0.89rem;
-    }
+.hand-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
 
-    .summary-note {
-      color: #d7deed;
-      background: rgba(255, 255, 255, 0.03);
-      padding: 8px 12px;
-      border-radius: 8px;
-    }
+.hand-title {
+  font-size: 0.8rem;
+  color: var(--muted);
+  font-weight: 600;
+}
 
-    pre.prompt-out {
-      background: #0c0f15;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 280px;
-      overflow-y: auto;
-      margin-top: 10px;
-    }
+.hand-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
 
-    .copied {
-      color: var(--good);
-      font-size: 0.82rem;
-      font-weight: 600;
-    }
+.cung-node {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  position: relative;
+  transition: all 0.2s ease;
+}
 
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.82rem;
-      padding: 6px 0 12px;
-    }
+.cung-node .c-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
 
-    .today-banner {
-      background: linear-gradient(135deg, #1b2234, #161b28);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--good);
-      border-radius: 14px;
-      padding: 16px 20px;
-      display: grid;
-      gap: 10px;
-    }
+.cung-node .c-name {
+  font-weight: 700;
+  font-size: 0.92rem;
+  margin-top: 2px;
+}
 
-    .today-banner-top {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+.cung-node .c-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 5px;
+  min-height: 18px;
+}
 
-    .today-banner-title {
-      font-size: 1.02rem;
-      font-weight: 700;
-      color: var(--accent);
-    }
+.step-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 6px;
+}
 
-    .today-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      font-size: 0.87rem;
-    }
+.sb-thang { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+.sb-ngay  { background: rgba(168, 85, 247, 0.22); color: #c084fc; }
+.sb-gio   { background: rgba(229, 181, 92, 0.26); color: #fbbf24; }
 
-    @media (max-width: 800px) {
-      .today-grid { grid-template-columns: 1fr; }
-    }
+.cung-node.active-step {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(229, 181, 92, 0.28);
+  transform: translateY(-1px);
+}
 
-    .do-box, .dont-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 14px;
-    }
+.cung-node.is-final {
+  border-color: var(--accent);
+  background: rgba(229, 181, 92, 0.09);
+}
 
-    .do-box { border-left: 3px solid var(--good); }
-    .dont-box { border-left: 3px solid #ef4444; }
+.anim-status {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--accent);
+  min-height: 18px;
+}
 
-    .table-wrap {
-      overflow-x: auto;
-      margin-top: 12px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-    }
+.progression {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-top: 12px;
+}
 
-    table.month-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.82rem;
-      min-width: 780px;
-    }
+.step-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 11px;
+  text-align: center;
+}
 
-    table.month-table th, table.month-table td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
+.step-box .k {
+  font-size: 0.72rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
 
-    table.month-table th {
-      background: #141822;
-      color: var(--accent);
-      font-weight: 600;
-      position: sticky;
-      top: 0;
-    }
+.step-box .v {
+  font-size: 1.02rem;
+  font-weight: 700;
+  margin-top: 4px;
+  color: var(--accent);
+}
 
-    table.month-table tr.is-selected {
-      background: rgba(229, 181, 92, 0.14);
-    }
+.step-box .sub {
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
 
-    table.month-table tr.is-today td:first-child::after {
-      content: " (Hôm nay)";
-      color: var(--good);
-      font-weight: 700;
-    }
+.result-box {
+  margin-top: 14px;
+  background: var(--surface-2);
+  border-left: 4px solid var(--accent);
+  border-radius: 10px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  font-size: 0.89rem;
+}
 
-    .tag-pill {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 600;
-    }
+.summary-note {
+  color: #d7deed;
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
 
-    .tag-good { background: rgba(56, 193, 114, 0.16); color: #4ade80; }
-    .tag-bad  { background: rgba(239, 68, 68, 0.16); color: #f87171; }
-    .tag-mid  { background: rgba(229, 181, 92, 0.16); color: #fbbf24; }
-    .tag-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; margin-left: 4px; }
+.prompt-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+}
 
-    .filter-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-      margin-top: 8px;
-    }
+pre.prompt-out {
+  background: #0c0f15;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  font-size: 0.8rem;
+  color: #cbd5e1;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 290px;
+  overflow-y: auto;
+  margin-top: 10px;
+}
 
-    .filter-btn {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
+.copied {
+  color: var(--good);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
 
-    .filter-btn.active {
-      background: var(--accent);
-      color: #14161c;
-      border-color: var(--accent);
-    }
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+  padding: 6px 0 12px;
+}
 
+.today-banner {
+  background: linear-gradient(135deg, #1b2234, #161b28);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--good);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.today-banner-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.today-banner-title {
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.today-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  font-size: 0.87rem;
+}
+
+@media (max-width: 800px) {
+  .today-grid { grid-template-columns: 1fr; }
+}
+
+.do-box, .dont-box {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+
+.do-box { border-left: 3px solid var(--good); }
+.dont-box { border-left: 3px solid var(--bad); }
+
+.month-header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.month-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.top-days-box {
+  margin-top: 10px;
+  background: rgba(56, 193, 114, 0.08);
+  border: 1px solid rgba(56, 193, 114, 0.25);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.84rem;
+  color: #d1fae5;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  max-height: 520px;
+}
+
+table.month-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 860px;
+}
+
+table.month-table th, table.month-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+table.month-table th {
+  background: #141822;
+  color: var(--accent);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+
+table.month-table tbody tr {
+  cursor: pointer;
+  transition: background 0.12s ease;
+}
+
+table.month-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+table.month-table tr.is-selected {
+  background: rgba(229, 181, 92, 0.16);
+}
+
+table.month-table tr.is-today td:first-child::after {
+  content: " (Hôm nay)";
+  color: var(--good);
+  font-weight: 700;
+}
+
+.tag-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.73rem;
+  font-weight: 600;
+  margin-top: 2px;
+}
+
+.tag-good { background: rgba(56, 193, 114, 0.16); color: #4ade80; }
+.tag-bad  { background: rgba(239, 68, 68, 0.16); color: #f87171; }
+.tag-mid  { background: rgba(229, 181, 92, 0.16); color: #fbbf24; }
+.tag-warn { background: rgba(245, 158, 11, 0.18); color: #fcd34d; margin-left: 4px; }
+.tag-info { background: rgba(56, 189, 248, 0.16); color: #38bdf8; }
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 10px;
+}
+
+.filter-btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.filter-btn.active {
+  background: var(--accent);
+  color: #14161c;
+  border-color: var(--accent);
+}
+
+/* Nhật ký quẻ */
+.history-list {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+}
+
+.history-item {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: grid;
+  gap: 6px;
+  font-size: 0.85rem;
+}
+
+.history-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.history-note-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.history-note-row input {
+  padding: 6px 10px;
+  font-size: 0.82rem;
+}
   </style>
 </head>
 <body>
@@ -374,9 +568,9 @@
     <header>
       <div>
         <h1>LỤC NHÂM TIỂU ĐỘN — WORKBENCH CHO AI</h1>
-        <p>Hiển thị rõ Dương lịch – Âm lịch, nên/không nên làm trong ngày &amp; bảng tra cứu Ngày Tốt Xấu cả tháng Âm lịch</p>
+        <p>Mô phỏng 6 cung trực quan, lọc ngày tốt xấu theo tuổi, điều hướng tháng Âm lịch, nhật ký quẻ &amp; Prompt Engine</p>
       </div>
-      <div class="badge">v2.4 • Lịch Âm Dương, Tốt Xấu Tháng &amp; Prompt Engine</div>
+      <div class="badge">v3.0 • Full Suite (Bàn Tay 6 Cung, Hợp Tuổi, Nhật Ký &amp; Prompt)</div>
     </header>
 
     <section class="today-banner" id="todayBanner">
@@ -393,10 +587,18 @@
 
     <div class="grid-2">
       <div class="card">
-        <h2>1. Thiết Lập Thời Gian &amp; Tình Huống Cụ Thể</h2>
+        <h2>1. Thiết Lập Thời Gian, Tuổi &amp; Tình Huống</h2>
 
-        <label for="dtInput">Thời điểm bấm độn (Dương lịch)</label>
-        <input type="datetime-local" id="dtInput" />
+        <div class="row-2">
+          <div>
+            <label for="dtInput">Thời điểm bấm độn (Dương lịch)</label>
+            <input type="datetime-local" id="dtInput" />
+          </div>
+          <div>
+            <label for="birthYearInput">Năm sinh người xem (tùy chọn)</label>
+            <input type="number" id="birthYearInput" min="1920" max="2026" placeholder="VD: 2005 (để xét xung/hợp)" />
+          </div>
+        </div>
 
         <label for="topicSelect">Loại tình huống / Vấn đề</label>
         <select id="topicSelect">
@@ -416,12 +618,23 @@
         <div class="btn-row">
           <button class="btn-primary" id="btnCalc">Bấm Độn &amp; Sinh Prompt</button>
           <button class="btn-secondary" id="btnNow">Giờ Hiện Tại</button>
+          <button class="btn-secondary" id="btnSaveLog">Lưu Vào Nhật Ký</button>
         </div>
       </div>
 
       <div class="card">
-        <h2>2. Kết Quả Tính Toán 3 Tầng &amp; Ngũ Hành</h2>
+        <h2>2. Kết Quả 3 Tầng, Bàn Tay 6 Cung &amp; Ngũ Hành</h2>
         <div class="time-pill" id="timeInfo"></div>
+
+        <!-- Mô phỏng sơ đồ 6 cung bàn tay -->
+        <div class="hand-panel">
+          <div class="hand-header">
+            <span class="hand-title">Sơ đồ 6 Cung Bấm Độn (Khởi Tháng → Chạy Ngày → Chốt Giờ)</span>
+            <button type="button" class="btn-mini" id="btnReplayAnim">Chạy lại từng bước</button>
+          </div>
+          <div class="hand-grid" id="handGrid"></div>
+          <div class="anim-status" id="animStatus"></div>
+        </div>
 
         <div class="progression">
           <div class="step-box">
@@ -442,19 +655,23 @@
         </div>
 
         <div class="result-box" id="detailBox"></div>
-
         <div class="result-box" id="goodBadBox" style="border-left-color: var(--good); margin-top: 12px;"></div>
       </div>
     </div>
 
     <div class="card">
       <h2>
-        3. Gói Prompt Chi Tiết Từng Trường Hợp (Copy Dán Vào AI)
+        3. Gói Prompt Tùy Biến Cho AI
         <span class="copied" id="copyStatus"></span>
       </h2>
-      <p style="font-size: 0.85rem; color: var(--muted);">
-        Prompt tích hợp luật suy luận 3 tầng, trọng số Ngũ hành, bộ tượng theo từng cung và khuôn luận giải có kịch bản + hành động thực tế.
-      </p>
+      <div class="prompt-toolbar">
+        <span style="font-size: 0.84rem; color: var(--muted);">Chế độ xuất Prompt:</span>
+        <select id="promptModeSelect" style="width: auto; min-width: 260px;">
+          <option value="deep">Chuyên sâu — Phân tích đa kịch bản &amp; Tượng số</option>
+          <option value="concise">Ngắn gọn — Chốt kết luận &amp; Hành động nhanh</option>
+          <option value="json">Dữ liệu JSON thuần — Tích hợp API / Automation</option>
+        </select>
+      </div>
       <pre class="prompt-out" id="promptOutput"></pre>
       <div class="btn-row">
         <button class="btn-primary" id="btnCopy">Copy Toàn Bộ Prompt</button>
@@ -462,23 +679,36 @@
     </div>
 
     <div class="card">
-      <h2 id="monthTableTitle">4. Lịch Ngày Tốt Xấu Cụ Thể Trong Tháng Âm Lịch</h2>
-      <p style="font-size: 0.85rem; color: var(--muted);" id="monthTableSub">
-        Tổng hợp toàn bộ các ngày trong tháng Âm lịch đang xem kèm Trực ngày, Cung Ngày Lục Nhâm, giờ Hoàng đạo và việc nên / tránh làm.
+      <div class="month-header-bar">
+        <h2 id="monthTableTitle" style="margin-bottom: 0;">4. Lịch Ngày Tốt Xấu Cụ Thể Trong Tháng Âm Lịch</h2>
+        <div class="month-nav">
+          <button type="button" class="btn-secondary btn-sm" id="btnPrevMonth">← Tháng Âm trước</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnThisMonth">Tháng hiện tại</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnNextMonth">Tháng Âm sau →</button>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-top: 8px;" id="monthTableSub">
+        Tổng hợp toàn bộ các ngày trong tháng Âm lịch kèm Trực, Ngày Hoàng Đạo/Hắc Đạo, Cung Ngày Lục Nhâm, Xung/Hợp tuổi &amp; việc nên/tránh.
       </p>
+
       <div class="filter-bar">
-        <button type="button" class="filter-btn active" data-filter="all">Tất cả ngày trong tháng</button>
-        <button type="button" class="filter-btn" data-filter="good">Chỉ ngày Tốt / Rất tốt</button>
+        <button type="button" class="filter-btn active" data-filter="all">Tất cả ngày</button>
+        <button type="button" class="filter-btn" data-filter="good">Ngày Tốt / Rất tốt</button>
+        <button type="button" class="filter-btn" data-filter="hoangdao">Ngày Hoàng Đạo</button>
+        <button type="button" class="filter-btn" data-filter="hop_tuoi">Ngày Hợp Tuổi (không xung)</button>
         <button type="button" class="filter-btn" data-filter="bad">Ngày Xấu / Phạm kỵ</button>
       </div>
+
+      <div class="top-days-box" id="topDaysBox"></div>
+
       <div class="table-wrap">
         <table class="month-table">
           <thead>
             <tr>
               <th>Dương lịch</th>
               <th>Âm lịch</th>
-              <th>Can Chi &amp; Hành</th>
-              <th>Trực &amp; Đánh giá</th>
+              <th>Can Chi &amp; Tuổi</th>
+              <th>Trực &amp; Ngày HĐ</th>
               <th>Cung Ngày</th>
               <th>Giờ Hoàng đạo</th>
               <th>Nên làm &amp; Không nên làm</th>
@@ -489,709 +719,778 @@
       </div>
     </div>
 
-    <footer>by quốc anh</footer>
+    <div class="card">
+      <div class="month-header-bar">
+        <h2 style="margin-bottom: 0;">5. Nhật Ký Quẻ Đã Lưu &amp; Đối Chiếu Thực Tế</h2>
+        <div class="month-nav">
+          <button type="button" class="btn-secondary btn-sm" id="btnExportLogs">Xuất JSON</button>
+          <button type="button" class="btn-secondary btn-sm" id="btnClearLogs" style="color: #f87171;">Xóa tất cả</button>
+        </div>
+      </div>
+      <p style="font-size: 0.84rem; color: var(--muted); margin-top: 6px;">
+        Lưu các lần bấm độn trên trình duyệt (LocalStorage) và ghi chú lại kết quả thực tế diễn ra sau đó để kiểm chứng.
+      </p>
+      <div id="historyList" class="history-list"></div>
+    </div>
+
+    <footer>by quốc anh • v3.0</footer>
   </div>
 
   <script>
-    const LUNAR_INFO = [
-      0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
-      0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
-      0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,
-      0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,
-      0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,
-      0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,
-      0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,
-      0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,
-      0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,
-      0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0,
-      0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
-      0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
-      0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
-      0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
-      0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
-      0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
-      0x0a2e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
-      0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
-      0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
-      0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
-      0x0d520
-    ];
+const LUNAR_INFO = [
+  0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2,
+  0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977,
+  0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970,
+  0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950,
+  0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557,
+  0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5b0, 0x14573, 0x052b0, 0x0a9a8, 0x0e950, 0x06aa0,
+  0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0,
+  0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b6a0, 0x195a6,
+  0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570,
+  0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0,
+  0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5,
+  0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930,
+  0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530,
+  0x05aa0, 0x076a3, 0x096d0, 0x04afb, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45,
+  0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0,
+  0x14b63, 0x09370, 0x049f8, 0x04970, 0x064b0, 0x168a6, 0x0ea50, 0x06b20, 0x1a6c4, 0x0aae0,
+  0x0a2e0, 0x0d2e3, 0x0c960, 0x0d557, 0x0d4a0, 0x0da50, 0x05d55, 0x056a0, 0x0a6d0, 0x055d4,
+  0x052d0, 0x0a9b8, 0x0a950, 0x0b4a0, 0x0b6a6, 0x0ad50, 0x055a0, 0x0aba4, 0x0a5b0, 0x052b0,
+  0x0b273, 0x06930, 0x07337, 0x06aa0, 0x0ad50, 0x14b55, 0x04b60, 0x0a570, 0x054e4, 0x0d160,
+  0x0e968, 0x0d520, 0x0daa0, 0x16aa6, 0x056d0, 0x04ae0, 0x0a9d4, 0x0a2d0, 0x0d150, 0x0f252,
+  0x0d520
+];
 
-    const DIA_CHI_GIO = [
-      { index: 1,  name: "Tý",   range: "23:00 - 00:59", element: "Thủy" },
-      { index: 2,  name: "Sửu",  range: "01:00 - 02:59", element: "Thổ" },
-      { index: 3,  name: "Dần",  range: "03:00 - 04:59", element: "Mộc" },
-      { index: 4,  name: "Mão",  range: "05:00 - 06:59", element: "Mộc" },
-      { index: 5,  name: "Thìn", range: "07:00 - 08:59", element: "Thổ" },
-      { index: 6,  name: "Tỵ",   range: "09:00 - 10:59", element: "Hỏa" },
-      { index: 7,  name: "Ngọ",  range: "11:00 - 12:59", element: "Hỏa" },
-      { index: 8,  name: "Mùi",  range: "13:00 - 14:59", element: "Thổ" },
-      { index: 9,  name: "Thân", range: "15:00 - 16:59", element: "Kim" },
-      { index: 10, name: "Dậu",  range: "17:00 - 18:59", element: "Kim" },
-      { index: 11, name: "Tuất", range: "19:00 - 20:59", element: "Thổ" },
-      { index: 12, name: "Hợi",  range: "21:00 - 22:59", element: "Thủy" }
-    ];
+const DIA_CHI_GIO = [
+  { index: 1,  name: "Tý",   range: "23:00 - 00:59", element: "Thủy" },
+  { index: 2,  name: "Sửu",  range: "01:00 - 02:59", element: "Thổ" },
+  { index: 3,  name: "Dần",  range: "03:00 - 04:59", element: "Mộc" },
+  { index: 4,  name: "Mão",  range: "05:00 - 06:59", element: "Mộc" },
+  { index: 5,  name: "Thìn", range: "07:00 - 08:59", element: "Thổ" },
+  { index: 6,  name: "Tỵ",   range: "09:00 - 10:59", element: "Hỏa" },
+  { index: 7,  name: "Ngọ",  range: "11:00 - 12:59", element: "Hỏa" },
+  { index: 8,  name: "Mùi",  range: "13:00 - 14:59", element: "Thổ" },
+  { index: 9,  name: "Thân", range: "15:00 - 16:59", element: "Kim" },
+  { index: 10, name: "Dậu",  range: "17:00 - 18:59", element: "Kim" },
+  { index: 11, name: "Tuất", range: "19:00 - 20:59", element: "Thổ" },
+  { index: 12, name: "Hợi",  range: "21:00 - 22:59", element: "Thủy" }
+];
 
-    const LUC_NHAM_CUNG = [
-      {
-        id: 1, name: "Đại An", nature: "Đại Cát (Tĩnh)", element: "Mộc", direction: "Chính Đông",
-        pace: "Chậm, giữ thế, củng cố",
-        tuong: {
-          vat_the: "Đồ dùng cố định, gỗ/cây/vật quen tay, khu vực ít di chuyển, góc yên tĩnh",
-          nhan_su: "Người giữ nguyên tắc, điềm đạm, ít biến động, thiên về bảo toàn",
-          bien_dong: "Tĩnh thủ là chính; nếu ép bứt phá nhanh dễ chững lại hoặc mất thế"
-        },
-        summary: "Đặc trưng bởi sự ổn định, giữ nền nếp và tiến triển từ tốn, phù hợp củng cố thay vì bứt phá nóng vội.",
-        meaning: "Vững vàng, bình an, chậm mà chắc, giữ nguyên hiện trạng thì tốt.",
-        advice: "Không nên vội vàng biến động lớn; làm chắc từng bước và giữ vững lập trường.",
-        contexts: {
-          giao_dich_dam_phan: "Giao dịch thiên về giữ nguyên tắc và sự chắc chắn; chốt được nhưng nhịp độ từ tốn, khó ép giá quá gắt tức thì.",
-          dau_tu_tai_chinh: "Phù hợp bảo toàn vốn, tích lũy ổn định; tránh đánh nhanh thắng nhanh hoặc đòn bẩy cao.",
-          cong_viec_du_an: "Nền tảng công việc ổn định, nên củng cố quy trình, kiểm tra kỹ nền móng trước khi mở rộng.",
-          tim_do_mat: "Vật còn quanh khu vực quen thuộc, nhà cửa hoặc nơi ít dịch chuyển (hướng Đông), tìm bình tĩnh sẽ thấy.",
-          tim_nguoi_gap_go: "Người cần gặp đang ở trạng thái tĩnh/tại chỗ; hẹn gặp rõ ràng, ít thay đổi phút chót.",
-          xuat_hanh_di_chuyen: "Lộ trình an toàn, ít sự cố bất ngờ, phù hợp đi lại bình thường hoặc thăm hỏi.",
-          tinh_cam_quan_he: "Mối quan hệ yên ổn, tin cậy nhưng thiếu sự bùng nổ; hợp trò chuyện nhẹ nhàng.",
-          tinh_huong_khac: "Khí vận ổn định, giữ sự bình tĩnh và bám sát thực tế sẽ tránh được sai sót."
-        }
-      },
-      {
-        id: 2, name: "Lưu Niên", nature: "Bình / Tiểu Hung (Trệ)", element: "Thủy", direction: "Chính Bắc",
-        pace: "Chậm, có độ trễ, vướng việc cũ",
-        tuong: {
-          vat_the: "Vật bị che khuất, cất lẫn, liên quan nước/ẩm/khu vực lưu trữ cũ hoặc đồ cầm nhầm",
-          nhan_su: "Người bận việc cũ, chần chừ, khó quyết ngay, còn vướng bận chuyện trước đó",
-          bien_dong: "Dễ trễ hẹn, kẹt khâu duyệt hoặc lặp lại vấn đề cũ; cần kiên nhẫn tháo gỡ"
-        },
-        summary: "Đặc trưng bởi độ trễ, sự dây dưa hoặc vướng việc cũ, cần kiên nhẫn tháo gỡ từng mắt xích.",
-        meaning: "Trì hoãn, dây dưa, vướng mắc chuyện cũ, thời cơ chưa chín muồi.",
-        advice: "Kiên nhẫn chờ đợi, rà soát lại các vướng mắc tồn đọng trước khi thúc ép kết quả.",
-        contexts: {
-          giao_dich_dam_phan: "Giao dịch dễ bị kéo dài, kẹt điều khoản hoặc chờ phản hồi thêm; chưa nên chốt vội nếu thông tin chưa rõ.",
-          dau_tu_tai_chinh: "Dòng tiền chậm xoay vòng, dễ chôn vốn hoặc chậm thu hồi; cần dự phòng thanh khoản.",
-          cong_viec_du_an: "Việc dễ vướng khâu duyệt, thủ tục hoặc lặp lại vấn đề cũ; cần theo sát từng đầu mối.",
-          tim_do_mat: "Dễ bị vật khác che khuất hoặc do sơ suất cất chỗ cũ/ai đó cầm nhầm mà quên; tìm chưa ra ngay.",
-          tim_nguoi_gap_go: "Người đó có thể bận việc cũ hoặc chưa rảnh ngay; liên lạc lại sẽ có tiến triển dần.",
-          xuat_hanh_di_chuyen: "Dễ gặp trễ giờ, ùn ứ hoặc phát sinh việc phụ làm chậm hành trình; nên đi sớm hơn dự kiến.",
-          tinh_cam_quan_he: "Dễ vướng chuyện cũ, hiểu lầm ngầm hoặc thiếu sự cởi mở để giải quyết dứt điểm.",
-          tinh_huong_khac: "Mọi thứ đang ở pha chờ đợi và điều chỉnh, ép tiến độ quá mạnh dễ sinh trì trệ."
-        }
-      },
-      {
-        id: 3, name: "Tốc Hỷ", nature: "Cát (Động)", element: "Hỏa", direction: "Chính Nam",
-        pace: "Nhanh, phản hồi sớm, dễ biến động nhịp",
-        tuong: {
-          vat_the: "Vật gần tầm mắt, khu vực sáng/nhiều hoạt động, thiết bị/tin nhắn/đồ mang theo người",
-          nhan_su: "Người nhanh nhẹn, thẳng thắn, dễ bốc đồng hoặc đổi ý nhanh khi hứng thú thay đổi",
-          bien_dong: "Tới nhanh nhưng dễ động quá hóa vội; cần chốt rõ chi tiết trước khi quá phấn khởi"
-        },
-        summary: "Đặc trưng bởi nhịp độ nhanh, tin tức/phản hồi đến sớm, hợp xử lý gọn gàng nhưng cần giữ tỉnh táo.",
-        meaning: "Tin vui đến nhanh, hanh thông bất ngờ, thuận lợi tức thì.",
-        advice: "Nắm bắt cơ hội nhanh gọn nhưng vẫn giữ sự tỉnh táo, tránh chủ quan quá đà.",
-        contexts: {
-          giao_dich_dam_phan: "Tín hiệu chốt giao dịch khá nhanh và tích cực, dễ gặp người quyết đoán; cần chốt rõ điều khoản trước khi hưng phấn quá mức.",
-          dau_tu_tai_chinh: "Có cơ hội hoặc tin tức thuận lợi đến sớm, hợp giao dịch ngắn gọn nhưng phải quản trị rủi ro.",
-          cong_viec_du_an: "Phản hồi đến nhanh, dễ mở khóa nút thắt trong ngày; hành động dứt khoát sẽ lợi thế.",
-          tim_do_mat: "Ở khá gần khu vực sinh hoạt/làm việc hoặc hướng Nam, rà soát lại quanh vị trí gần nhất sẽ thấy sớm.",
-          tim_nguoi_gap_go: "Dễ có tin nhắn/cuộc hẹn nhanh hoặc gặp mặt thuận lợi; nên chủ động kết nối.",
-          xuat_hanh_di_chuyen: "Đi lại nhanh gọn, nhiều tin vui hoặc gặp gỡ thuận lợi dọc đường.",
-          tinh_cam_quan_he: "Có tín hiệu vui, sự chủ động hoặc gặp gỡ bất ngờ; dễ làm hòa hoặc tiến triển nhanh.",
-          tinh_huong_khac: "Thời cơ đến nhanh, phù hợp xử lý gọn các việc cần phản hồi sớm."
-        }
-      },
-      {
-        id: 4, name: "Xích Khẩu", nature: "Hung (Xung)", element: "Kim", direction: "Chính Tây",
-        pace: "Va chạm nhanh, dễ căng thẳng qua trao đổi",
-        tuong: {
-          vat_the: "Vật kim loại/thiết bị/giấy tờ/tài sản dễ rơi ở nơi đông người hoặc qua tay nhiều người",
-          nhan_su: "Người nói nhiều, thẳng lời, dễ tranh luận, phòng thủ hoặc nóng tính khi trao đổi",
-          bien_dong: "Dễ sinh lời qua tiếng lại, hiểu lầm câu chữ hoặc tranh chấp quyền lợi/điều khoản"
-        },
-        summary: "Đặc trưng bởi sự va chạm trong trao đổi, dễ sinh bất đồng hoặc hiểu lầm nếu thiếu minh bạch.",
-        meaning: "Thị phi, tranh cãi, va chạm lời nói, lo âu và trở ngại giao tiếp.",
-        advice: "Tiết chế lời nói, kiểm tra kỹ hợp đồng/tin nhắn để tránh hiểu lầm và tranh cãi.",
-        contexts: {
-          giao_dich_dam_phan: "Dễ nảy sinh tranh cãi về giá, phí hoặc lời lẽ mập mờ; nếu giao dịch cần ghi nhận văn bản rõ ràng, tránh đôi co cảm tính.",
-          dau_tu_tai_chinh: "Cẩn trọng tranh chấp quyền lợi, thông tin gây nhiễu hoặc hao tổn vì quyết định nóng vội.",
-          cong_viec_du_an: "Dễ va chạm quan điểm, hiểu nhầm trong trao đổi hoặc thị phi; nên giữ thái độ khách quan, rõ ràng.",
-          tim_do_mat: "Có nguy cơ rơi ở nơi đông người/qua tay nhiều người (hướng Tây); cần kiểm tra và tìm kiếm khẩn trương.",
-          tim_nguoi_gap_go: "Dễ gặp bất đồng, hiểu lầm hoặc trao đổi căng thẳng; nên giữ giọng điệu ôn hòa khi liên lạc.",
-          xuat_hanh_di_chuyen: "Dễ bực bội, va chạm nhỏ hoặc cãi vã trên đường; giữ khoảng cách an toàn và bình tĩnh.",
-          tinh_cam_quan_he: "Dễ lời qua tiếng lại hoặc tự ái khiến chuyện nhỏ hóa lớn; nên tạm hạ nhiệt trước khi nói chuyện sâu.",
-          tinh_huong_khac: "Trọng tâm rủi ro nằm ở lời nói, thông tin và sự va chạm; ưu tiên minh bạch và tiết chế."
-        }
-      },
-      {
-        id: 5, name: "Tiểu Cát", nature: "Cát (Hòa)", element: "Mộc", direction: "Tây Nam",
-        pace: "Hài hòa, có lực nâng đỡ, dễ thương lượng",
-        tuong: {
-          vat_the: "Đồ đặt gọn gàng, có sự sắp xếp hoặc liên quan người thứ ba/người thân quen chỉ dẫn",
-          nhan_su: "Người dễ trao đổi, có thiện chí hợp tác hoặc đóng vai trò cầu nối/trung gian",
-          bien_dong: "Thuận lợi cho bàn bạc, dung hòa lợi ích đôi bên và tháo gỡ vướng mắc bằng đối thoại"
-        },
-        summary: "Đặc trưng bởi sự hài hòa, dễ thương lượng và có yếu tố hỗ trợ từ xung quanh giúp việc trôi chảy.",
-        meaning: "Cát lành vừa phải, có quý nhân phù trợ, hợp tác thương lượng êm đẹp.",
-        advice: "Tận dụng sự kết nối, trao đổi cởi mở với người xung quanh để đạt kết quả tốt.",
-        contexts: {
-          giao_dich_dam_phan: "Thuận lợi cho thương lượng, mặc cả hài hòa và tìm điểm chung đôi bên; có người hỗ trợ hoặc giới thiệu tích cực.",
-          dau_tu_tai_chinh: "Hợp tác chia sẻ rủi ro, lợi nhuận vừa tầm nhưng bền; nên tham khảo thêm ý kiến người có kinh nghiệm.",
-          cong_viec_du_an: "Họp bàn, phối hợp nhóm hoặc xin hỗ trợ đều dễ đạt đồng thuận êm đẹp.",
-          tim_do_mat: "Nên hỏi thăm người xung quanh hoặc tìm ở hướng Tây Nam/nơi gọn gàng; có manh mối hỗ trợ.",
-          tim_nguoi_gap_go: "Cuộc trao đổi dễ thông suốt, có thể có người trung gian hoặc tín hiệu tích cực.",
-          xuat_hanh_di_chuyen: "Di chuyển thuận lợi, dễ gặp người hỗ trợ hoặc trao đổi công việc suôn sẻ.",
-          tinh_cam_quan_he: "Không khí hòa nhã, dễ chia sẻ và thấu hiểu; thuận lợi để hàn gắn hoặc kết nối.",
-          tinh_huong_khac: "Vận khí hài hòa, có sự nâng đỡ; trao đổi thẳng thắn và hợp tác sẽ mang lại kết quả tốt."
-        }
-      },
-      {
-        id: 6, name: "Không Vong", nature: "Đại Hung (Hư)", element: "Thổ", direction: "Trung Cung",
-        pace: "Hư ảo, thiếu chắc chắn, dễ đổi hướng phút chót",
-        tuong: {
-          vat_the: "Khu vực trống/chuyển chỗ, dễ lạc mất/hư hại hoặc thông tin vị trí chưa khớp thực tế",
-          nhan_su: "Người thiếu cam kết rõ, khó nắm bắt, vắng mặt hoặc lời hứa chưa có căn cứ chắc chắn",
-          bien_dong: "Dễ hụt hơi, kế hoạch chưa đủ dữ liệu chốt hoặc kỳ vọng lệch so với thực tế"
-        },
-        summary: "Đặc trưng bởi sự thiếu chắc chắn, thông tin chưa rõ thực chất hoặc kế hoạch dễ đổi hướng phút chót.",
-        meaning: "Trống rỗng, hư ảo, kế hoạch dễ dang dở, thông tin thiếu thực chất.",
-        advice: "Tạm hoãn quyết định quan trọng hoặc đầu tư lớn; xác minh kỹ tính thực tế.",
-        contexts: {
-          giao_dich_dam_phan: "Giao dịch dễ hụt hơi, đổi ý phút chót hoặc thiếu tính cam kết thực tế; không nên đặt cọc/chốt lớn khi chưa xác thực chắc chắn.",
-          dau_tu_tai_chinh: "Dễ gặp thông tin ảo, kỳ vọng quá cao so với thực tế hoặc khó sinh lời ngay; nên đứng ngoài quan sát.",
-          cong_viec_du_an: "Kế hoạch dễ thay đổi, thiếu nguồn lực hoặc chưa đủ dữ liệu chốt; nên rà soát lại tính khả thi.",
-          tim_do_mat: "Khó tìm lại nhanh hoặc khả năng thất lạc/hư hỏng cao; cần kiểm tra kỹ toàn bộ mốc thời gian và địa điểm.",
-          tim_nguoi_gap_go: "Dễ hụt hẹn, người đó vắng mặt hoặc thông tin liên lạc chưa chuẩn xác; nên xác nhận lại trước khi đi.",
-          xuat_hanh_di_chuyen: "Dễ đi nhưng việc chưa thành hoặc phải đổi kế hoạch giữa chừng; cân nhắc kỹ sự cần thiết.",
-          tinh_cam_quan_he: "Dễ cảm giác xa cách, thiếu gắn kết thực tế hoặc kỳ vọng lệch pha; tránh suy diễn quá mức.",
-          tinh_huong_khac: "Tính thực tế đang yếu, dễ hụt hẫng nếu vội tin lời hứa suông; cần kiểm chứng lại mọi yếu tố."
-        }
-      }
-    ];
+// Vị trí đốt ngón tay (3 đốt ngón trỏ & 3 đốt ngón giữa)
+const HAND_POSITIONS = [
+  "Đốt dưới ngón Trỏ",
+  "Đốt giữa ngón Trỏ",
+  "Đốt trên ngón Trỏ",
+  "Đốt trên ngón Giữa",
+  "Đốt giữa ngón Giữa",
+  "Đốt dưới ngón Giữa"
+];
 
-    const NGU_HANH_MAP = {
-      "Mộc|Hỏa": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
-      "Hỏa|Thổ": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
-      "Thổ|Kim": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
-      "Kim|Thủy": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
-      "Thủy|Mộc": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
-      "Hỏa|Mộc": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
-      "Thổ|Hỏa": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
-      "Kim|Thổ": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
-      "Thủy|Kim": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
-      "Mộc|Thủy": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
-      "Mộc|Thổ": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
-      "Thổ|Thủy": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
-      "Thủy|Hỏa": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
-      "Hỏa|Kim": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
-      "Kim|Mộc": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
-      "Thổ|Mộc": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
-      "Thủy|Thổ": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
-      "Hỏa|Thủy": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
-      "Kim|Hỏa": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
-      "Mộc|Kim": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)"
-    };
+const LUC_NHAM_CUNG = [
+  {
+    id: 1, name: "Đại An", nature: "Đại Cát (Tĩnh)", element: "Mộc", direction: "Chính Đông",
+    pace: "Chậm, giữ thế, củng cố",
+    tuong: {
+      vat_the: "Đồ dùng cố định, gỗ/cây/vật quen tay, khu vực ít di chuyển, góc yên tĩnh",
+      nhan_su: "Người giữ nguyên tắc, điềm đạm, ít biến động, thiên về bảo toàn",
+      bien_dong: "Tĩnh thủ là chính; nếu ép bứt phá nhanh dễ chững lại hoặc mất thế"
+    },
+    summary: "Đặc trưng bởi sự ổn định, giữ nền nếp và tiến triển từ tốn, phù hợp củng cố thay vì bứt phá nóng vội.",
+    meaning: "Vững vàng, bình an, chậm mà chắc, giữ nguyên hiện trạng thì tốt.",
+    advice: "Không nên vội vàng biến động lớn; làm chắc từng bước và giữ vững lập trường.",
+    contexts: {
+      giao_dich_dam_phan: "Giao dịch thiên về giữ nguyên tắc và sự chắc chắn; chốt được nhưng nhịp độ từ tốn, khó ép giá quá gắt tức thì.",
+      dau_tu_tai_chinh: "Phù hợp bảo toàn vốn, tích lũy ổn định; tránh đánh nhanh thắng nhanh hoặc đòn bẩy cao.",
+      cong_viec_du_an: "Nền tảng công việc ổn định, nên củng cố quy trình, kiểm tra kỹ nền móng trước khi mở rộng.",
+      tim_do_mat: "Vật còn quanh khu vực quen thuộc, nhà cửa hoặc nơi ít dịch chuyển (hướng Đông), tìm bình tĩnh sẽ thấy.",
+      tim_nguoi_gap_go: "Người cần gặp đang ở trạng thái tĩnh/tại chỗ; hẹn gặp rõ ràng, ít thay đổi phút chót.",
+      xuat_hanh_di_chuyen: "Lộ trình an toàn, ít sự cố bất ngờ, phù hợp đi lại bình thường hoặc thăm hỏi.",
+      tinh_cam_quan_he: "Mối quan hệ yên ổn, tin cậy nhưng thiếu sự bùng nổ; hợp trò chuyện nhẹ nhàng.",
+      tinh_huong_khac: "Khí vận ổn định, giữ sự bình tĩnh và bám sát thực tế sẽ tránh được sai sót."
+    }
+  },
+  {
+    id: 2, name: "Lưu Niên", nature: "Bình / Tiểu Hung (Trệ)", element: "Thủy", direction: "Chính Bắc",
+    pace: "Chậm, có độ trễ, vướng việc cũ",
+    tuong: {
+      vat_the: "Vật bị che khuất, cất lẫn, liên quan nước/ẩm/khu vực lưu trữ cũ hoặc đồ cầm nhầm",
+      nhan_su: "Người bận việc cũ, chần chừ, khó quyết ngay, còn vướng bận chuyện trước đó",
+      bien_dong: "Dễ trễ hẹn, kẹt khâu duyệt hoặc lặp lại vấn đề cũ; cần kiên nhẫn tháo gỡ"
+    },
+    summary: "Đặc trưng bởi độ trễ, sự dây dưa hoặc vướng việc cũ, cần kiên nhẫn tháo gỡ từng mắt xích.",
+    meaning: "Trì hoãn, dây dưa, vướng mắc chuyện cũ, thời cơ chưa chín muồi.",
+    advice: "Kiên nhẫn chờ đợi, rà soát lại các vướng mắc tồn đọng trước khi thúc ép kết quả.",
+    contexts: {
+      giao_dich_dam_phan: "Giao dịch dễ bị kéo dài, kẹt điều khoản hoặc chờ phản hồi thêm; chưa nên chốt vội nếu thông tin chưa rõ.",
+      dau_tu_tai_chinh: "Dòng tiền chậm xoay vòng, dễ chôn vốn hoặc chậm thu hồi; cần dự phòng thanh khoản.",
+      cong_viec_du_an: "Việc dễ vướng khâu duyệt, thủ tục hoặc lặp lại vấn đề cũ; cần theo sát từng đầu mối.",
+      tim_do_mat: "Dễ bị vật khác che khuất hoặc do sơ suất cất chỗ cũ/ai đó cầm nhầm mà quên; tìm chưa ra ngay.",
+      tim_nguoi_gap_go: "Người đó có thể bận việc cũ hoặc chưa rảnh ngay; liên lạc lại sẽ có tiến triển dần.",
+      xuat_hanh_di_chuyen: "Dễ gặp trễ giờ, ùn ứ hoặc phát sinh việc phụ làm chậm hành trình; nên đi sớm hơn dự kiến.",
+      tinh_cam_quan_he: "Dễ vướng chuyện cũ, hiểu lầm ngầm hoặc thiếu sự cởi mở để giải quyết dứt điểm.",
+      tinh_huong_khac: "Mọi thứ đang ở pha chờ đợi và điều chỉnh, ép tiến độ quá mạnh dễ sinh trì trệ."
+    }
+  },
+  {
+    id: 3, name: "Tốc Hỷ", nature: "Cát (Động)", element: "Hỏa", direction: "Chính Nam",
+    pace: "Nhanh, phản hồi sớm, dễ biến động nhịp",
+    tuong: {
+      vat_the: "Vật gần tầm mắt, khu vực sáng/nhiều hoạt động, thiết bị/tin nhắn/đồ mang theo người",
+      nhan_su: "Người nhanh nhẹn, thẳng thắn, dễ bốc đồng hoặc đổi ý nhanh khi hứng thú thay đổi",
+      bien_dong: "Tới nhanh nhưng dễ động quá hóa vội; cần chốt rõ chi tiết trước khi quá phấn khởi"
+    },
+    summary: "Đặc trưng bởi nhịp độ nhanh, tin tức/phản hồi đến sớm, hợp xử lý gọn gàng nhưng cần giữ tỉnh táo.",
+    meaning: "Tin vui đến nhanh, hanh thông bất ngờ, thuận lợi tức thì.",
+    advice: "Nắm bắt cơ hội nhanh gọn nhưng vẫn giữ sự tỉnh táo, tránh chủ quan quá đà.",
+    contexts: {
+      giao_dich_dam_phan: "Tín hiệu chốt giao dịch khá nhanh và tích cực, dễ gặp người quyết đoán; cần chốt rõ điều khoản trước khi hưng phấn quá mức.",
+      dau_tu_tai_chinh: "Có cơ hội hoặc tin tức thuận lợi đến sớm, hợp giao dịch ngắn gọn nhưng phải quản trị rủi ro.",
+      cong_viec_du_an: "Phản hồi đến nhanh, dễ mở khóa nút thắt trong ngày; hành động dứt khoát sẽ lợi thế.",
+      tim_do_mat: "Ở khá gần khu vực sinh hoạt/làm việc hoặc hướng Nam, rà soát lại quanh vị trí gần nhất sẽ thấy sớm.",
+      tim_nguoi_gap_go: "Dễ có tin nhắn/cuộc hẹn nhanh hoặc gặp mặt thuận lợi; nên chủ động kết nối.",
+      xuat_hanh_di_chuyen: "Đi lại nhanh gọn, nhiều tin vui hoặc gặp gỡ thuận lợi dọc đường.",
+      tinh_cam_quan_he: "Có tín hiệu vui, sự chủ động hoặc gặp gỡ bất ngờ; dễ làm hòa hoặc tiến triển nhanh.",
+      tinh_huong_khac: "Thời cơ đến nhanh, phù hợp xử lý gọn các việc cần phản hồi sớm."
+    }
+  },
+  {
+    id: 4, name: "Xích Khẩu", nature: "Hung (Xung)", element: "Kim", direction: "Chính Tây",
+    pace: "Va chạm nhanh, dễ căng thẳng qua trao đổi",
+    tuong: {
+      vat_the: "Vật kim loại/thiết bị/giấy tờ/tài sản dễ rơi ở nơi đông người hoặc qua tay nhiều người",
+      nhan_su: "Người nói nhiều, thẳng lời, dễ tranh luận, phòng thủ hoặc nóng tính khi trao đổi",
+      bien_dong: "Dễ sinh lời qua tiếng lại, hiểu lầm câu chữ hoặc tranh chấp quyền lợi/điều khoản"
+    },
+    summary: "Đặc trưng bởi sự va chạm trong trao đổi, dễ sinh bất đồng hoặc hiểu lầm nếu thiếu minh bạch.",
+    meaning: "Thị phi, tranh cãi, va chạm lời nói, lo âu và trở ngại giao tiếp.",
+    advice: "Tiết chế lời nói, kiểm tra kỹ hợp đồng/tin nhắn để tránh hiểu lầm và tranh cãi.",
+    contexts: {
+      giao_dich_dam_phan: "Dễ nảy sinh tranh cãi về giá, phí hoặc lời lẽ mập mờ; nếu giao dịch cần ghi nhận văn bản rõ ràng, tránh đôi co cảm tính.",
+      dau_tu_tai_chinh: "Cẩn trọng tranh chấp quyền lợi, thông tin gây nhiễu hoặc hao tổn vì quyết định nóng vội.",
+      cong_viec_du_an: "Dễ va chạm quan điểm, hiểu nhầm trong trao đổi hoặc thị phi; nên giữ thái độ khách quan, rõ ràng.",
+      tim_do_mat: "Có nguy cơ rơi ở nơi đông người/qua tay nhiều người (hướng Tây); cần kiểm tra và tìm kiếm khẩn trương.",
+      tim_nguoi_gap_go: "Dễ gặp bất đồng, hiểu lầm hoặc trao đổi căng thẳng; nên giữ giọng điệu ôn hòa khi liên lạc.",
+      xuat_hanh_di_chuyen: "Dễ bực bội, va chạm nhỏ hoặc cãi vã trên đường; giữ khoảng cách an toàn và bình tĩnh.",
+      tinh_cam_quan_he: "Dễ lời qua tiếng lại hoặc tự ái khiến chuyện nhỏ hóa lớn; nên tạm hạ nhiệt trước khi nói chuyện sâu.",
+      tinh_huong_khac: "Trọng tâm rủi ro nằm ở lời nói, thông tin và sự va chạm; ưu tiên minh bạch và tiết chế."
+    }
+  },
+  {
+    id: 5, name: "Tiểu Cát", nature: "Cát (Hòa)", element: "Mộc", direction: "Tây Nam",
+    pace: "Hài hòa, có lực nâng đỡ, dễ thương lượng",
+    tuong: {
+      vat_the: "Đồ đặt gọn gàng, có sự sắp xếp hoặc liên quan người thứ ba/người thân quen chỉ dẫn",
+      nhan_su: "Người dễ trao đổi, có thiện chí hợp tác hoặc đóng vai trò cầu nối/trung gian",
+      bien_dong: "Thuận lợi cho bàn bạc, dung hòa lợi ích đôi bên và tháo gỡ vướng mắc bằng đối thoại"
+    },
+    summary: "Đặc trưng bởi sự hài hòa, dễ thương lượng và có yếu tố hỗ trợ từ xung quanh giúp việc trôi chảy.",
+    meaning: "Cát lành vừa phải, có quý nhân phù trợ, hợp tác thương lượng êm đẹp.",
+    advice: "Tận dụng sự kết nối, trao đổi cởi mở với người xung quanh để đạt kết quả tốt.",
+    contexts: {
+      giao_dich_dam_phan: "Thuận lợi cho thương lượng, mặc cả hài hòa và tìm điểm chung đôi bên; có người hỗ trợ hoặc giới thiệu tích cực.",
+      dau_tu_tai_chinh: "Hợp tác chia sẻ rủi ro, lợi nhuận vừa tầm nhưng bền; nên tham khảo thêm ý kiến người có kinh nghiệm.",
+      cong_viec_du_an: "Họp bàn, phối hợp nhóm hoặc xin hỗ trợ đều dễ đạt đồng thuận êm đẹp.",
+      tim_do_mat: "Nên hỏi thăm người xung quanh hoặc tìm ở hướng Tây Nam/nơi gọn gàng; có manh mối hỗ trợ.",
+      tim_nguoi_gap_go: "Cuộc trao đổi dễ thông suốt, có thể có người trung gian hoặc tín hiệu tích cực.",
+      xuat_hanh_di_chuyen: "Di chuyển thuận lợi, dễ gặp người hỗ trợ hoặc trao đổi công việc suôn sẻ.",
+      tinh_cam_quan_he: "Không khí hòa nhã, dễ chia sẻ và thấu hiểu; thuận lợi để hàn gắn hoặc kết nối.",
+      tinh_huong_khac: "Vận khí hài hòa, có sự nâng đỡ; trao đổi thẳng thắn và hợp tác sẽ mang lại kết quả tốt."
+    }
+  },
+  {
+    id: 6, name: "Không Vong", nature: "Đại Hung (Hư)", element: "Thổ", direction: "Trung Cung",
+    pace: "Hư ảo, thiếu chắc chắn, dễ đổi hướng phút chót",
+    tuong: {
+      vat_the: "Khu vực trống/chuyển chỗ, dễ lạc mất/hư hại hoặc thông tin vị trí chưa khớp thực tế",
+      nhan_su: "Người thiếu cam kết rõ, khó nắm bắt, vắng mặt hoặc lời hứa chưa có căn cứ chắc chắn",
+      bien_dong: "Dễ hụt hơi, kế hoạch chưa đủ dữ liệu chốt hoặc kỳ vọng lệch so với thực tế"
+    },
+    summary: "Đặc trưng bởi sự thiếu chắc chắn, thông tin chưa rõ thực chất hoặc kế hoạch dễ đổi hướng phút chót.",
+    meaning: "Trống rỗng, hư ảo, kế hoạch dễ dang dở, thông tin thiếu thực chất.",
+    advice: "Tạm hoãn quyết định quan trọng hoặc đầu tư lớn; xác minh kỹ tính thực tế.",
+    contexts: {
+      giao_dich_dam_phan: "Giao dịch dễ hụt hơi, đổi ý phút chót hoặc thiếu tính cam kết thực tế; không nên đặt cọc/chốt lớn khi chưa xác thực chắc chắn.",
+      dau_tu_tai_chinh: "Dễ gặp thông tin ảo, kỳ vọng quá cao so với thực tế hoặc khó sinh lời ngay; nên đứng ngoài quan sát.",
+      cong_viec_du_an: "Kế hoạch dễ thay đổi, thiếu nguồn lực hoặc chưa đủ dữ liệu chốt; nên rà soát lại tính khả thi.",
+      tim_do_mat: "Khó tìm lại nhanh hoặc khả năng thất lạc/hư hỏng cao; cần kiểm tra kỹ toàn bộ mốc thời gian và địa điểm.",
+      tim_nguoi_gap_go: "Dễ hụt hẹn, người đó vắng mặt hoặc thông tin liên lạc chưa chuẩn xác; nên xác nhận lại trước khi đi.",
+      xuat_hanh_di_chuyen: "Dễ đi nhưng việc chưa thành hoặc phải đổi kế hoạch giữa chừng; cân nhắc kỹ sự cần thiết.",
+      tinh_cam_quan_he: "Dễ cảm giác xa cách, thiếu gắn kết thực tế hoặc kỳ vọng lệch pha; tránh suy diễn quá mức.",
+      tinh_huong_khac: "Tính thực tế đang yếu, dễ hụt hẫng nếu vội tin lời hứa suông; cần kiểm chứng lại mọi yếu tố."
+    }
+  }
+];
 
-    const TOPIC_ANGLES = {
-      giao_dich_dam_phan: "Phân tích kỹ khả năng chốt giao dịch, thế chủ động đôi bên, điểm dễ phát sinh tranh chấp/điều khoản và cách thức đàm phán phù hợp.",
-      dau_tu_tai_chinh: "Phân tích dòng tiền, mức độ rủi ro vs kỳ vọng lợi nhuận, yếu tố tâm lý/thông tin và chiến lược quản trị vốn.",
-      cong_viec_du_an: "Phân tích tiến độ thực thi, điểm nghẽn nhân sự/quy trình/phối hợp và cách triển khai từng bước hiệu quả.",
-      tim_do_mat: "Phân tích khả năng tìm thấy, đặc điểm bối cảnh/không gian/hướng gợi ý, nguy cơ thất lạc hay người cầm giữ và thứ tự tìm kiếm.",
-      tim_nguoi_gap_go: "Phân tích trạng thái/động thái của đối phương, khả năng gặp gỡ hoặc liên lạc thành công và cách tiếp cận hợp lý.",
-      xuat_hanh_di_chuyen: "Phân tích độ thông suốt của chuyến đi, rủi ro phát sinh trên đường/lịch trình và lưu ý chuẩn bị trước khi khởi hành.",
-      tinh_cam_quan_he: "Phân tích sắc thái cảm xúc hai phía, nguyên nhân dễ hiểu lầm/xa cách và cách giao tiếp để cải thiện mối quan hệ.",
-      tinh_huong_khac: "Bóc tách đúng bản chất sự việc cụ thể người dùng nêu trong câu hỏi, chỉ ra yếu tố then chốt chi phối kết quả và hướng xử lý sát thực tế."
-    };
+const NGU_HANH_MAP = {
+  "Mộc|Hỏa": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
+  "Hỏa|Thổ": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
+  "Thổ|Kim": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
+  "Kim|Thủy": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
+  "Thủy|Mộc": "Tương sinh (Cung sinh Giờ - Thuận lợi, cát tăng)",
+  "Hỏa|Mộc": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
+  "Thổ|Hỏa": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
+  "Kim|Thổ": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
+  "Thủy|Kim": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
+  "Mộc|Thủy": "Được sinh (Giờ sinh Cung - Có ngoại lực hỗ trợ)",
+  "Mộc|Thổ": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
+  "Thổ|Thủy": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
+  "Thủy|Hỏa": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
+  "Hỏa|Kim": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
+  "Kim|Mộc": "Tương khắc (Cung khắc Giờ - Áp lực, cần nỗ lực chế ngự)",
+  "Thổ|Mộc": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
+  "Thủy|Thổ": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
+  "Hỏa|Thủy": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
+  "Kim|Hỏa": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)",
+  "Mộc|Kim": "Bị khắc (Giờ khắc Cung - Cản trở từ hoàn cảnh, hung tăng/cát giảm)"
+};
 
+const TOPIC_ANGLES = {
+  giao_dich_dam_phan: "Phân tích kỹ khả năng chốt giao dịch, thế chủ động đôi bên, điểm dễ phát sinh tranh chấp/điều khoản và cách thức đàm phán phù hợp.",
+  dau_tu_tai_chinh: "Phân tích dòng tiền, mức độ rủi ro vs kỳ vọng lợi nhuận, yếu tố tâm lý/thông tin và chiến lược quản trị vốn.",
+  cong_viec_du_an: "Phân tích tiến độ thực thi, điểm nghẽn nhân sự/quy trình/phối hợp và cách triển khai từng bước hiệu quả.",
+  tim_do_mat: "Phân tích khả năng tìm thấy, đặc điểm bối cảnh/không gian/hướng gợi ý, nguy cơ thất lạc hay người cầm giữ và thứ tự tìm kiếm.",
+  tim_nguoi_gap_go: "Phân tích trạng thái/động thái của đối phương, khả năng gặp gỡ hoặc liên lạc thành công và cách tiếp cận hợp lý.",
+  xuat_hanh_di_chuyen: "Phân tích độ thông suốt của chuyến đi, rủi ro phát sinh trên đường/lịch trình và lưu ý chuẩn bị trước khi khởi hành.",
+  tinh_cam_quan_he: "Phân tích sắc thái cảm xúc hai phía, nguyên nhân dễ hiểu lầm/xa cách và cách giao tiếp để cải thiện mối quan hệ.",
+  tinh_huong_khac: "Bóc tách đúng bản chất sự việc cụ thể người dùng nêu trong câu hỏi, chỉ ra yếu tố then chốt chi phối kết quả và hướng xử lý sát thực tế."
+};
 
-    const CAN_NAMES = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
-    const CHI_NAMES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
-    const CHI_ELEMENT = {
-      "Tý": "Thủy", "Sửu": "Thổ", "Dần": "Mộc", "Mão": "Mộc",
-      "Thìn": "Thổ", "Tỵ": "Hỏa", "Ngọ": "Hỏa", "Mùi": "Thổ",
-      "Thân": "Kim", "Dậu": "Kim", "Tuất": "Thổ", "Hợi": "Thủy"
-    };
+const CAN_NAMES = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+const CHI_NAMES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+const CHI_ELEMENT = {
+  "Tý": "Thủy", "Sửu": "Thổ", "Dần": "Mộc", "Mão": "Mộc",
+  "Thìn": "Thổ", "Tỵ": "Hỏa", "Ngọ": "Hỏa", "Mùi": "Thổ",
+  "Thân": "Kim", "Dậu": "Kim", "Tuất": "Thổ", "Hợi": "Thủy"
+};
 
-    // 12 trực theo tháng âm lịch (1..12) và chi ngày (0..11)
-    // Trực Kiến là tháng + 2 (theo quy ước dân gian phổ biến tại Việt Nam: tháng Giêng Kiến Dần...)
-    const TWELVE_TRUC = [
-      { name: "Kiến",  rating: "Bình",     note: "Khởi đầu/xây dựng ổn, tránh động thổ/khởi kiện lớn" },
-      { name: "Trừ",   rating: "Tốt",      note: "Tốt cho trừ tà, dọn dẹp, chữa bệnh, giải trừ vướng mắc" },
-      { name: "Mãn",   rating: "Tốt",      note: "Tốt cho khai trương, cầu tài, giao dịch, tiệc tùng, nạp tài" },
-      { name: "Bình",  rating: "Bình",     note: "Bình hòa, hợp việc thường nhật, ít đột phá" },
-      { name: "Định",  rating: "Rất tốt",  note: "Tốt cho ký kết, đính ước, ổn định kế hoạch, an cư" },
-      { name: "Chấp",  rating: "Bình",     note: "Giữ gìn, cố định, tránh khởi sự mới hoặc xuất hành xa" },
-      { name: "Phá",   rating: "Xấu",      note: "Chủ xung phá, kỵ khai trương, ký kết, cưới hỏi, xuất hành" },
-      { name: "Nguy",  rating: "Xấu",      note: "Nguy hiểm/chênh vênh, hạn chế đi xa, leo cao hoặc quyết mạo hiểm" },
-      { name: "Thành", rating: "Rất tốt",  note: "Tốt cho thành tựu, khai trương, xuất hành, ký hợp đồng, cầu tài" },
-      { name: "Thu",   rating: "Tốt",      note: "Tốt cho thu hoạch, thu hồi công nợ, nhập kho, tổng kết" },
-      { name: "Khai",  rating: "Rất tốt",  note: "Tốt cho mở cửa, khai trương, xuất hành, cầu công danh/việc mới" },
-      { name: "Bế",    rating: "Xấu",      note: "Đóng bế, kỵ khởi sự mới, khai trương, xuất hành; hợp tu sửa/nghỉ" }
-    ];
+const TWELVE_TRUC = [
+  { name: "Kiến",  rating: "Bình",     note: "Khởi đầu/xây dựng ổn, tránh động thổ/khởi kiện lớn" },
+  { name: "Trừ",   rating: "Tốt",      note: "Tốt cho trừ tà, dọn dẹp, chữa bệnh, giải trừ vướng mắc" },
+  { name: "Mãn",   rating: "Tốt",      note: "Tốt cho khai trương, cầu tài, giao dịch, tiệc tùng, nạp tài" },
+  { name: "Bình",  rating: "Bình",     note: "Bình hòa, hợp việc thường nhật, ít đột phá" },
+  { name: "Định",  rating: "Rất tốt",  note: "Tốt cho ký kết, đính ước, ổn định kế hoạch, an cư" },
+  { name: "Chấp",  rating: "Bình",     note: "Giữ gìn, cố định, tránh khởi sự mới hoặc xuất hành xa" },
+  { name: "Phá",   rating: "Xấu",      note: "Chủ xung phá, kỵ khai trương, ký kết, cưới hỏi, xuất hành" },
+  { name: "Nguy",  rating: "Xấu",      note: "Nguy hiểm/chênh vênh, hạn chế đi xa, leo cao hoặc quyết mạo hiểm" },
+  { name: "Thành", rating: "Rất tốt",  note: "Tốt cho thành tựu, khai trương, xuất hành, ký hợp đồng, cầu tài" },
+  { name: "Thu",   rating: "Tốt",      note: "Tốt cho thu hoạch, thu hồi công nợ, nhập kho, tổng kết" },
+  { name: "Khai",  rating: "Rất tốt",  note: "Tốt cho mở cửa, khai trương, xuất hành, cầu công danh/việc mới" },
+  { name: "Bế",    rating: "Xấu",      note: "Đóng bế, kỵ khởi sự mới, khai trương, xuất hành; hợp tu sửa/nghỉ" }
+];
 
-    // Giờ Hoàng Đạo theo Chi ngày (index 0..11)
-    const HOANG_DAO_MAP = {
-      0: [0, 1, 3, 6, 8, 9],   // Tý: Tý, Sửu, Mão, Ngọ, Thân, Dậu
-      1: [2, 3, 5, 8, 10, 11], // Sửu: Dần, Mão, Tỵ, Thân, Tuất, Hợi
-      2: [0, 1, 4, 5, 7, 10],  // Dần: Tý, Sửu, Thìn, Tỵ, Mùi, Tuất
-      3: [0, 2, 3, 6, 7, 9],   // Mão: Tý, Dần, Mão, Ngọ, Mùi, Dậu
-      4: [2, 4, 5, 8, 9, 11],  // Thìn: Dần, Thìn, Tỵ, Thân, Dậu, Hợi
-      5: [1, 3, 4, 6, 7, 10],  // Tỵ: Sửu, Mão, Thìn, Ngọ, Mùi, Tuất
-      6: [0, 1, 3, 5, 6, 9],   // Ngọ: Tý, Sửu, Mão, Tỵ, Ngọ, Dậu
-      7: [2, 3, 5, 8, 10, 11], // Mùi: Dần, Mão, Tỵ, Thân, Tuất, Hợi
-      8: [0, 1, 4, 5, 7, 10],  // Thân: Tý, Sửu, Thìn, Tỵ, Mùi, Tuất
-      9: [0, 2, 3, 6, 7, 9],   // Dậu: Tý, Dần, Mão, Ngọ, Mùi, Dậu
-      10: [2, 4, 5, 8, 9, 11], // Tuất: Dần, Thìn, Tỵ, Thân, Dậu, Hợi
-      11: [1, 3, 4, 6, 7, 10]  // Hợi: Sửu, Mão, Thìn, Ngọ, Mùi, Tuất
-    };
+const HOANG_DAO_MAP = {
+  0: [0, 1, 3, 6, 8, 9],
+  1: [2, 3, 5, 8, 10, 11],
+  2: [0, 1, 4, 5, 7, 10],
+  3: [0, 2, 3, 6, 7, 9],
+  4: [2, 4, 5, 8, 9, 11],
+  5: [1, 3, 4, 6, 7, 10],
+  6: [0, 1, 3, 5, 6, 9],
+  7: [2, 3, 5, 8, 10, 11],
+  8: [0, 1, 4, 5, 7, 10],
+  9: [0, 2, 3, 6, 7, 9],
+  10: [2, 4, 5, 8, 9, 11],
+  11: [1, 3, 4, 6, 7, 10]
+};
 
-    function getDayCanChi(dateObj) {
-      const calcDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      if (dateObj.getHours() >= 23) calcDate.setDate(calcDate.getDate() + 1);
-      // 2000-01-01 là ngày Mậu Ngọ -> canIdx = 4, chiIdx = 6
-      const refDate = new Date(2000, 0, 1);
-      const diffDays = Math.round((calcDate - refDate) / 86400000);
-      const canIdx = ((4 + diffDays) % 10 + 10) % 10;
-      const chiIdx = ((6 + diffDays) % 12 + 12) % 12;
-      const chiName = CHI_NAMES[chiIdx];
-      return {
-        canName: CAN_NAMES[canIdx],
-        chiName,
-        chiIdx,
-        element: CHI_ELEMENT[chiName],
-        full: `${CAN_NAMES[canIdx]} ${chiName}`
-      };
+// 12 Thần sát ngày Hoàng Đạo / Hắc Đạo theo tháng Âm lịch (1..12)
+// Khởi Thanh Long tại: Tháng 1,7 -> Tý(0); Tháng 2,8 -> Dần(2); Tháng 3,9 -> Thìn(4);
+// Tháng 4,10 -> Ngọ(6); Tháng 5,11 -> Thân(8); Tháng 6,12 -> Tuất(10)
+const DAY_GODS = [
+  { name: "Thanh Long", isHD: true },
+  { name: "Minh Đường", isHD: true },
+  { name: "Thiên Hình", isHD: false },
+  { name: "Chu Tước",   isHD: false },
+  { name: "Kim Quỹ",    isHD: true },
+  { name: "Thiên Đức",  isHD: true },
+  { name: "Bạch Hổ",    isHD: false },
+  { name: "Ngọc Đường", isHD: true },
+  { name: "Thiên Lao",  isHD: false },
+  { name: "Huyền Vũ",   isHD: false },
+  { name: "Tư Mệnh",    isHD: true },
+  { name: "Câu Trần",   isHD: false }
+];
+
+// Tam Hợp & Lục Hợp Địa Chi để xét hợp tuổi
+const LUC_HOP = { 0:1, 1:0, 2:11, 11:2, 3:10, 10:3, 4:9, 9:4, 5:8, 8:5, 6:7, 7:6 };
+const TAM_HOP = [
+  [8, 0, 4],   // Thân Tý Thìn
+  [11, 3, 7],  // Hợi Mão Mùi
+  [2, 6, 10],  // Dần Ngọ Tuất
+  [5, 9, 1]    // Tỵ Dậu Sửu
+];
+
+function getDayGod(lunarMonth, dayChiIdx) {
+  const startThanhLong = (((lunarMonth - 1) % 6) * 2) % 12;
+  const offset = ((dayChiIdx - startThanhLong) % 12 + 12) % 12;
+  return DAY_GODS[offset];
+}
+
+function getAgeRelation(birthYear, dayChiIdx) {
+  if (!birthYear || isNaN(birthYear) || birthYear < 1900 || birthYear > 2100) return null;
+  const userChiIdx = ((birthYear - 4) % 12 + 12) % 12;
+  const userCanIdx = ((birthYear - 4) % 10 + 10) % 10;
+  const userTuoi = `${CAN_NAMES[userCanIdx]} ${CHI_NAMES[userChiIdx]}`;
+
+  if (((userChiIdx + 6) % 12) === dayChiIdx) {
+    return { status: "xung", label: `Xung tuổi (${userTuoi})`, userTuoi };
+  }
+  const isTamHop = TAM_HOP.some(grp => grp.includes(userChiIdx) && grp.includes(dayChiIdx) && userChiIdx !== dayChiIdx);
+  if (LUC_HOP[userChiIdx] === dayChiIdx || isTamHop) {
+    return { status: "hop", label: `Hợp tuổi (${userTuoi})`, userTuoi };
+  }
+  if (userChiIdx === dayChiIdx) {
+    return { status: "binh", label: `Trùng chi (${userTuoi})`, userTuoi };
+  }
+  return { status: "binh", label: `Bình hòa (${userTuoi})`, userTuoi };
+}
+
+function getDayCanChi(dateObj) {
+  let y = dateObj.getFullYear();
+  let m = dateObj.getMonth();
+  let d = dateObj.getDate();
+  if (dateObj.getHours() >= 23) {
+    const next = new Date(y, m, d + 1);
+    y = next.getFullYear();
+    m = next.getMonth();
+    d = next.getDate();
+  }
+  const utcDay = Date.UTC(y, m, d);
+  const utcRef = Date.UTC(2000, 0, 1); // Mậu Ngọ: canIdx = 4, chiIdx = 6
+  const diffDays = Math.round((utcDay - utcRef) / 86400000);
+  const canIdx = ((4 + diffDays) % 10 + 10) % 10;
+  const chiIdx = ((6 + diffDays) % 12 + 12) % 12;
+  const chiName = CHI_NAMES[chiIdx];
+  return {
+    canName: CAN_NAMES[canIdx],
+    chiName,
+    chiIdx,
+    element: CHI_ELEMENT[chiName],
+    full: `${CAN_NAMES[canIdx]} ${chiName}`
+  };
+}
+
+function evaluateDayAndHour(lunarMonth, lunarDay, dayCanChi, hourChiObj, cungGioObj, relationText) {
+  const monthBranchIdx = (lunarMonth + 1) % 12;
+  const trucOffset = ((dayCanChi.chiIdx - monthBranchIdx) % 12 + 12) % 12;
+  const truc = TWELVE_TRUC[trucOffset];
+  const dayGod = getDayGod(lunarMonth, dayCanChi.chiIdx);
+
+  let dayScore = dayGod.isHD ? 1 : -1;
+  if (truc.rating === "Rất tốt") dayScore += 2;
+  else if (truc.rating === "Tốt") dayScore += 1;
+  else if (truc.rating === "Xấu") dayScore -= 2;
+
+  const dayCungNature = LUC_NHAM_CUNG[((lunarMonth + lunarDay - 2) % 6 + 6) % 6].nature;
+  if (dayCungNature.includes("Đại Cát")) dayScore += 2;
+  else if (dayCungNature.includes("Cát")) dayScore += 1;
+  else if (dayCungNature.includes("Đại Hung")) dayScore -= 2;
+  else if (dayCungNature.includes("Hung")) dayScore -= 1;
+
+  const dayVerdict = dayScore >= 2 ? "Ngày Tốt" : (dayScore <= -2 ? "Ngày Xấu (cần thận trọng)" : "Ngày Bình / Tùy việc");
+
+  const hourIdx0 = hourChiObj.index - 1;
+  const isHoangDao = (HOANG_DAO_MAP[dayCanChi.chiIdx] || []).includes(hourIdx0);
+  const hourZodiacLabel = isHoangDao ? "Hoàng đạo" : "Hắc đạo";
+
+  let hourScore = isHoangDao ? 1 : -1;
+  if (cungGioObj.nature.includes("Đại Cát")) hourScore += 2;
+  else if (cungGioObj.nature.includes("Cát")) hourScore += 1;
+  else if (cungGioObj.nature.includes("Đại Hung")) hourScore -= 2;
+  else if (cungGioObj.nature.includes("Hung")) hourScore -= 1;
+
+  if (relationText.startsWith("Tương sinh") || relationText.startsWith("Được sinh")) hourScore += 1;
+  else if (relationText.startsWith("Bị khắc")) hourScore -= 1;
+
+  const hourVerdict = hourScore >= 2 ? "Giờ Tốt" : (hourScore <= -2 ? "Giờ Xấu (nên cân nhắc/chờ nhịp)" : "Giờ Trung tính / Có điều kiện");
+
+  const goodHoursList = (HOANG_DAO_MAP[dayCanChi.chiIdx] || []).map(idx0 => {
+    const g = DIA_CHI_GIO[idx0];
+    return `${g.name} (${g.range})`;
+  });
+
+  return {
+    dayCanChi: dayCanChi.full,
+    dayElement: dayCanChi.element,
+    dayGod,
+    trucName: truc.name,
+    trucRating: truc.rating,
+    trucNote: truc.note,
+    dayVerdict,
+    hourZodiacLabel,
+    hourVerdict,
+    goodHoursList
+  };
+}
+
+const WEEKDAY_VN = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
+const TAM_NUONG_DAYS = [3, 7, 13, 18, 22, 27];
+const NGUYET_KY_DAYS = [5, 14, 23];
+
+function getYearCanChi(lunarYear) {
+  const canIdx = ((lunarYear - 4) % 10 + 10) % 10;
+  const chiIdx = ((lunarYear - 4) % 12 + 12) % 12;
+  return `${CAN_NAMES[canIdx]} ${CHI_NAMES[chiIdx]}`;
+}
+
+function getLunarSpecialFlags(lunarDay) {
+  const flags = [];
+  if (NGUYET_KY_DAYS.includes(lunarDay)) flags.push("Nguyệt Kỵ");
+  if (TAM_NUONG_DAYS.includes(lunarDay)) flags.push("Tam Nương");
+  return flags;
+}
+
+function getDayDoDont(truc, cungNgayName, specialFlags, ageRel) {
+  let doList = [];
+  let dontList = [];
+
+  switch (truc.name) {
+    case "Kiến":
+      doList.push("Khởi động kế hoạch nhẹ, sắp xếp công việc, gặp gỡ trao đổi");
+      dontList.push("Động thổ lớn, đào bới, tranh tụng hoặc quyết định mạo hiểm");
+      break;
+    case "Trừ":
+      doList.push("Dọn dẹp, thanh lọc, tháo gỡ vướng mắc cũ, chữa bệnh/nghỉ ngơi");
+      dontList.push("Khai trương rầm rộ, dồn vốn lớn đầu tư mới");
+      break;
+    case "Mãn":
+      doList.push("Khai trương vừa tầm, giao dịch, thu nạp tài lộc, tổng kết số liệu");
+      dontList.push("Kiện tụng, tranh chấp, quyết định nóng vội thiếu kiểm chứng");
+      break;
+    case "Bình":
+      doList.push("Xử lý việc thường nhật, duy trì tiến độ, củng cố nội bộ");
+      dontList.push("Thay đổi đột ngột quy mô lớn hoặc đầu tư rủi ro cao");
+      break;
+    case "Định":
+      doList.push("Ký kết thỏa thuận, ổn định kế hoạch, chốt lịch trình rõ ràng");
+      dontList.push("Kiện cáo, xáo trộn nhân sự, khởi hành gấp gáp thiếu chuẩn bị");
+      break;
+    case "Chấp":
+      doList.push("Giữ gìn thành quả, kiểm tra chất lượng, làm việc theo quy trình");
+      dontList.push("Xuất hành đi xa dài ngày, mở rộng ồ ạt");
+      break;
+    case "Phá":
+      doList.push("Sửa chữa, tháo dỡ đồ cũ, làm việc độc lập và giữ bình tĩnh");
+      dontList.push("Khai trương, ký hợp đồng, cưới hỏi, xuất hành xa, tranh luận");
+      break;
+    case "Nguy":
+      doList.push("Làm việc nhẹ, rà soát an toàn, giữ nhịp chậm và chắc");
+      dontList.push("Leo cao, đi xa mạo hiểm, đặt cược tài chính lớn");
+      break;
+    case "Thành":
+      doList.push("Hoàn thiện dự án, khai trương, xuất hành, ký kết, cầu tài");
+      dontList.push("Chủ quan bỏ qua khâu kiểm tra chi tiết cuối cùng");
+      break;
+    case "Thu":
+      doList.push("Thu hồi công nợ, tổng kết, nhập kho, gom kết quả công việc");
+      dontList.push("Khởi sự dự án mới hoàn toàn hoặc chi tiêu dàn trải");
+      break;
+    case "Khai":
+      doList.push("Mở đầu hạng mục mới, trao đổi hợp tác, sắp xếp hướng đi mới");
+      dontList.push("Nóng vội ép tiến độ khi giấy tờ/thông tin chưa minh bạch");
+      break;
+    case "Bế":
+      doList.push("Nghỉ ngơi, lưu trữ tài liệu, bảo trì hệ thống, lập kế hoạch nội bộ");
+      dontList.push("Khai trương, xuất hành xa, khởi công hoặc mở rộng kinh doanh");
+      break;
+  }
+
+  if (cungNgayName === "Xích Khẩu") {
+    dontList.push("Tranh cãi lời qua tiếng lại, ký giấy tờ mập mờ");
+  } else if (cungNgayName === "Không Vong") {
+    dontList.push("Đặt cọc lớn hoặc tin lời hứa suông chưa xác thực");
+  } else if (cungNgayName === "Lưu Niên") {
+    doList.push("Rà soát việc tồn đọng, kiên nhẫn theo sát từng đầu mối");
+  } else if (cungNgayName === "Đại An" || cungNgayName === "Tiểu Cát" || cungNgayName === "Tốc Hỷ") {
+    doList.push("Tận dụng giờ Hoàng đạo để trao đổi và xử lý việc chính");
+  }
+
+  if (ageRel && ageRel.status === "xung") {
+    dontList.unshift(`Ngày xung trực tiếp với tuổi ${ageRel.userTuoi}: nên giữ thế thủ, tránh quyết định lớn`);
+  }
+
+  if (specialFlags.length > 0) {
+    dontList.unshift(`Ngày ${specialFlags.join(", ")}: tránh khai trương lớn, xuất hành xa hoặc chốt việc trọng đại`);
+  }
+
+  return {
+    doText: doList.join("; "),
+    dontText: dontList.join("; ")
+  };
+}
+
+let currentMonthFilter = "all";
+let animTimer = null;
+
+function renderHandDiagram(idxThang, idxNgay, idxGio, animate = false) {
+  const grid = document.getElementById("handGrid");
+  const statusEl = document.getElementById("animStatus");
+  if (animTimer) {
+    clearInterval(animTimer);
+    animTimer = null;
+  }
+
+  grid.innerHTML = LUC_NHAM_CUNG.map((c, idx) => {
+    const badges = [];
+    if (idx === idxThang) badges.push(`<span class="step-badge sb-thang">1. Tháng</span>`);
+    if (idx === idxNgay)  badges.push(`<span class="step-badge sb-ngay">2. Ngày</span>`);
+    if (idx === idxGio)   badges.push(`<span class="step-badge sb-gio">3. Giờ (Chốt)</span>`);
+
+    return `
+      <div class="cung-node ${idx === idxGio ? "is-final" : ""}" data-cung-idx="${idx}">
+        <div class="c-top">
+          <span>#${c.id} • ${c.element}</span>
+          <span>${HAND_POSITIONS[idx]}</span>
+        </div>
+        <div class="c-name" style="color:${idx === idxGio ? "var(--accent)" : "var(--text)"}">${c.name}</div>
+        <div class="c-badges">${badges.join("")}</div>
+      </div>
+    `;
+  }).join("");
+
+  const steps = [
+    { idx: idxThang, msg: `Bước 1 (Khởi Tháng): Dừng tại cung ${LUC_NHAM_CUNG[idxThang].name} (${HAND_POSITIONS[idxThang]}).` },
+    { idx: idxNgay,  msg: `Bước 2 (Từ Tháng đếm Ngày): Chạy tới cung ${LUC_NHAM_CUNG[idxNgay].name} (${HAND_POSITIONS[idxNgay]}).` },
+    { idx: idxGio,   msg: `Bước 3 (Từ Ngày đếm Giờ): Chốt hạ tại cung ${LUC_NHAM_CUNG[idxGio].name} — ${LUC_NHAM_CUNG[idxGio].nature}.` }
+  ];
+
+  if (!animate) {
+    statusEl.textContent = steps[2].msg;
+    return;
+  }
+
+  let step = 0;
+  const nodes = grid.querySelectorAll(".cung-node");
+  function highlightStep(s) {
+    nodes.forEach(n => n.classList.remove("active-step"));
+    const target = grid.querySelector(`[data-cung-idx="${steps[s].idx}"]`);
+    if (target) target.classList.add("active-step");
+    statusEl.textContent = steps[s].msg;
+  }
+
+  highlightStep(0);
+  animTimer = setInterval(() => {
+    step++;
+    if (step < steps.length) {
+      highlightStep(step);
+    } else {
+      clearInterval(animTimer);
+      animTimer = null;
+      setTimeout(() => nodes.forEach(n => n.classList.remove("active-step")), 900);
+    }
+  }, 850);
+}
+
+function renderMonthCalendar(selectedDt, lunarSelected, birthYear) {
+  const targetYear = lunarSelected.lunarYear;
+  const targetMonth = lunarSelected.lunarMonth;
+  const targetLeap = lunarSelected.isLeap;
+
+  let cursor = new Date(selectedDt.getFullYear(), selectedDt.getMonth(), selectedDt.getDate(), 12, 0, 0);
+  while (true) {
+    const prev = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1, 12, 0, 0);
+    const pLunar = solarToLunar(prev);
+    if (pLunar.lunarYear === targetYear && pLunar.lunarMonth === targetMonth && pLunar.isLeap === targetLeap) {
+      cursor = prev;
+    } else {
+      break;
+    }
+  }
+
+  const monthBranchIdx = (targetMonth + 1) % 12;
+  const todayReal = new Date();
+  const todayKey = `${todayReal.getFullYear()}-${todayReal.getMonth()}-${todayReal.getDate()}`;
+  const selKey = `${selectedDt.getFullYear()}-${selectedDt.getMonth()}-${selectedDt.getDate()}`;
+
+  const rowsHtml = [];
+  const topGoodDays = [];
+  let firstSolar = "";
+  let lastSolar = "";
+
+  while (true) {
+    const cLunar = solarToLunar(cursor);
+    if (cLunar.lunarYear !== targetYear || cLunar.lunarMonth !== targetMonth || cLunar.isLeap !== targetLeap) {
+      break;
     }
 
-    function evaluateDayAndHour(lunarMonth, dayCanChi, hourChiObj, cungGioObj, relationText) {
-      // 1. Đánh giá Ngày qua 12 Trực + Cung Ngày
-      const monthBranchIdx = (lunarMonth + 1) % 12; // Tháng 1 = Dần (2)
-      const trucOffset = ((dayCanChi.chiIdx - monthBranchIdx) % 12 + 12) % 12;
-      const truc = TWELVE_TRUC[trucOffset];
+    const solarFmt = `${pad(cursor.getDate())}/${pad(cursor.getMonth() + 1)}/${cursor.getFullYear()}`;
+    const isoDate = `${cursor.getFullYear()}-${pad(cursor.getMonth() + 1)}-${pad(cursor.getDate())}`;
+    if (!firstSolar) firstSolar = solarFmt;
+    lastSolar = solarFmt;
 
-      let dayScore = 0;
-      if (truc.rating === "Rất tốt") dayScore += 2;
-      else if (truc.rating === "Tốt") dayScore += 1;
-      else if (truc.rating === "Xấu") dayScore -= 2;
+    const dcc = getDayCanChi(cursor);
+    const trucIdx = ((dcc.chiIdx - monthBranchIdx) % 12 + 12) % 12;
+    const truc = TWELVE_TRUC[trucIdx];
+    const dayGod = getDayGod(targetMonth, dcc.chiIdx);
+    const cungNgayObj = LUC_NHAM_CUNG[((targetMonth + cLunar.lunarDay - 2) % 6 + 6) % 6];
+    const specialFlags = getLunarSpecialFlags(cLunar.lunarDay);
+    const ageRel = getAgeRelation(birthYear, dcc.chiIdx);
+    const advice = getDayDoDont(truc, cungNgayObj.name, specialFlags, ageRel);
 
-      const dayCungNature = LUC_NHAM_CUNG[((lunarMonth + solarToLunar(new Date(document.getElementById("dtInput").value || new Date())).lunarDay - 2) % 6 + 6) % 6].nature;
-      if (dayCungNature.includes("Đại Cát")) dayScore += 2;
-      else if (dayCungNature.includes("Cát")) dayScore += 1;
-      else if (dayCungNature.includes("Đại Hung")) dayScore -= 2;
-      else if (dayCungNature.includes("Hung")) dayScore -= 1;
+    const isGoodDay = (truc.rating === "Rất tốt" || truc.rating === "Tốt") &&
+                      specialFlags.length === 0 &&
+                      !cungNgayObj.nature.includes("Đại Hung") &&
+                      (!ageRel || ageRel.status !== "xung");
+    const isBadDay = truc.rating === "Xấu" || specialFlags.length > 0 || cungNgayObj.nature.includes("Đại Hung");
 
-      const dayVerdict = dayScore >= 2 ? "Ngày Tốt" : (dayScore <= -2 ? "Ngày Xấu (cần thận trọng)" : "Ngày Bình / Tùy việc");
-
-      // 2. Đánh giá Giờ bấm hiện tại: Hoàng Đạo/Hắc Đạo + Cung Giờ + Ngũ hành tương tác
-      const hourIdx0 = hourChiObj.index - 1;
-      const isHoangDao = (HOANG_DAO_MAP[dayCanChi.chiIdx] || []).includes(hourIdx0);
-      const hourZodiacLabel = isHoangDao ? "Hoàng đạo" : "Hắc đạo";
-
-      let hourScore = isHoangDao ? 1 : -1;
-      if (cungGioObj.nature.includes("Đại Cát")) hourScore += 2;
-      else if (cungGioObj.nature.includes("Cát")) hourScore += 1;
-      else if (cungGioObj.nature.includes("Đại Hung")) hourScore -= 2;
-      else if (cungGioObj.nature.includes("Hung")) hourScore -= 1;
-
-      if (relationText.startsWith("Tương sinh") || relationText.startsWith("Được sinh")) hourScore += 1;
-      else if (relationText.startsWith("Bị khắc")) hourScore -= 1;
-
-      const hourVerdict = hourScore >= 2 ? "Giờ Tốt" : (hourScore <= -2 ? "Giờ Xấu (nên cân nhắc/chờ nhịp)" : "Giờ Trung tính / Có điều kiện");
-
-      // 3. Liệt kê các khung giờ Hoàng đạo trong ngày
-      const goodHoursList = (HOANG_DAO_MAP[dayCanChi.chiIdx] || []).map(idx0 => {
-        const g = DIA_CHI_GIO[idx0];
-        return `${g.name} (${g.range})`;
-      });
-
-      return {
-        dayCanChi: dayCanChi.full,
-        dayElement: dayCanChi.element,
-        trucName: truc.name,
-        trucRating: truc.rating,
-        trucNote: truc.note,
-        dayVerdict,
-        hourZodiacLabel,
-        hourVerdict,
-        goodHoursList
-      };
+    if (isGoodDay && dayGod.isHD) {
+      topGoodDays.push(`${pad(cLunar.lunarDay)}/${pad(cLunar.lunarMonth)} ÂL (${solarFmt} • ${dcc.full}, Trực ${truc.name}, ${dayGod.name})`);
     }
 
+    let includeRow = true;
+    if (currentMonthFilter === "good" && !isGoodDay) includeRow = false;
+    if (currentMonthFilter === "hoangdao" && !dayGod.isHD) includeRow = false;
+    if (currentMonthFilter === "hop_tuoi" && ageRel && ageRel.status === "xung") includeRow = false;
+    if (currentMonthFilter === "bad" && !isBadDay) includeRow = false;
 
-    const WEEKDAY_VN = ["Chủ Nhật", "Thứ Hai", "Thứ Ba", "Thứ Tư", "Thứ Năm", "Thứ Sáu", "Thứ Bảy"];
-    const TAM_NUONG_DAYS = [3, 7, 13, 18, 22, 27];
-    const NGUYET_KY_DAYS = [5, 14, 23];
+    if (includeRow) {
+      const hdShort = (HOANG_DAO_MAP[dcc.chiIdx] || []).map(i => DIA_CHI_GIO[i].name).join(", ");
+      const cKey = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
+      const trClass = [
+        cKey === selKey ? "is-selected" : "",
+        cKey === todayKey ? "is-today" : ""
+      ].filter(Boolean).join(" ");
 
-    function getYearCanChi(lunarYear) {
-      const canIdx = ((lunarYear - 4) % 10 + 10) % 10;
-      const chiIdx = ((lunarYear - 4) % 12 + 12) % 12;
-      return `${CAN_NAMES[canIdx]} ${CHI_NAMES[chiIdx]}`;
+      const badgeClass = truc.rating === "Xấu" ? "tag-bad" : (truc.rating.includes("tốt") || truc.rating === "Tốt" ? "tag-good" : "tag-mid");
+      const godClass = dayGod.isHD ? "tag-info" : "tag-mid";
+      const specialHtml = specialFlags.map(f => `<span class="tag-pill tag-warn">${f}</span>`).join("");
+      const ageBadge = ageRel
+        ? `<br><span class="tag-pill ${ageRel.status === "xung" ? "tag-bad" : (ageRel.status === "hop" ? "tag-good" : "tag-mid")}">${ageRel.label}</span>`
+        : "";
+
+      rowsHtml.push(`
+        <tr class="${trClass}" data-select-date="${isoDate}" title="Bấm vào dòng này để chọn ngày ${solarFmt}">
+          <td><strong>${solarFmt}</strong><br><span style="color:var(--muted);font-size:0.75rem;">${WEEKDAY_VN[cursor.getDay()]}</span></td>
+          <td><strong>${pad(cLunar.lunarDay)}/${pad(cLunar.lunarMonth)}</strong>${cLunar.isLeap ? " (Nhuận)" : ""}</td>
+          <td>${dcc.full} <span style="color:var(--muted);font-size:0.75rem;">(${dcc.element})</span>${ageBadge}</td>
+          <td>
+            <span class="tag-pill ${badgeClass}">Trực ${truc.name} (${truc.rating})</span>
+            <span class="tag-pill ${godClass}">${dayGod.name} (${dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})</span>
+            ${specialHtml}
+          </td>
+          <td>${cungNgayObj.name}<br><span style="color:var(--muted);font-size:0.75rem;">${cungNgayObj.nature.split(" ")[0]}</span></td>
+          <td>${hdShort}</td>
+          <td>
+            <div><strong style="color:#4ade80;">Nên:</strong> ${advice.doText}</div>
+            <div style="margin-top:3px;"><strong style="color:#f87171;">Tránh:</strong> ${advice.dontText}</div>
+          </td>
+        </tr>
+      `);
     }
 
-    function getLunarSpecialFlags(lunarDay) {
-      const flags = [];
-      if (NGUYET_KY_DAYS.includes(lunarDay)) flags.push("Nguyệt Kỵ");
-      if (TAM_NUONG_DAYS.includes(lunarDay)) flags.push("Tam Nương");
-      return flags;
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 12, 0, 0);
+  }
+
+  document.getElementById("monthTableTitle").textContent =
+    `4. Lịch Ngày Tốt Xấu Cụ Thể Trong Tháng ${targetMonth}${targetLeap ? " (Nhuận)" : ""} Âm Lịch (${firstSolar} – ${lastSolar})`;
+
+  document.getElementById("topDaysBox").innerHTML = topGoodDays.length > 0
+    ? `<strong>Gợi ý ngày đại cát trong tháng (Trực tốt + Ngày Hoàng Đạo + Không phạm kỵ):</strong> ${topGoodDays.join(" • ")}`
+    : `<strong>Gợi ý trong tháng:</strong> Không có ngày hội tụ đồng thời cả Trực tốt và Ngày Hoàng Đạo; hãy ưu tiên chọn giờ Hoàng đạo trong các ngày Trực Thành/Khai/Định/Mãn.`;
+
+  const tbody = document.getElementById("monthTableBody");
+  tbody.innerHTML = rowsHtml.join("") ||
+    `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Không có ngày nào khớp bộ lọc hiện tại.</td></tr>`;
+
+  tbody.querySelectorAll("tr[data-select-date]").forEach(tr => {
+    tr.addEventListener("click", () => {
+      const curVal = document.getElementById("dtInput").value;
+      const timePart = curVal && curVal.includes("T") ? curVal.split("T")[1] : "09:00";
+      document.getElementById("dtInput").value = `${tr.dataset.selectDate}T${timePart}`;
+      runCalculation();
+    });
+  });
+}
+
+function leapMonth(year) { return LUNAR_INFO[year - 1900] & 0xf; }
+function leapDays(year) {
+  if (leapMonth(year)) return (LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29;
+  return 0;
+}
+function monthDays(year, month) {
+  return (LUNAR_INFO[year - 1900] & (0x10000 >> month)) ? 30 : 29;
+}
+function lunarYearDays(year) {
+  let total = 348;
+  for (let i = 1; i <= 12; i++) {
+    if (LUNAR_INFO[year - 1900] & (0x10000 >> i)) total += 1;
+  }
+  return total + leapDays(year);
+}
+
+function solarToLunar(dateObj) {
+  let y = dateObj.getFullYear();
+  let m = dateObj.getMonth();
+  let d = dateObj.getDate();
+  if (dateObj.getHours() >= 23) {
+    const next = new Date(y, m, d + 1);
+    y = next.getFullYear();
+    m = next.getMonth();
+    d = next.getDate();
+  }
+  const utcCalc = Date.UTC(y, m, d);
+  const utcBase = Date.UTC(1900, 0, 31);
+  let offset = Math.round((utcCalc - utcBase) / 86400000);
+  if (offset < 0 || offset > 73382) {
+    return { lunarYear: 2026, lunarMonth: 10, lunarDay: 23, isLeap: false };
+  }
+  let year = 1900;
+  while (year <= 2100 && offset >= lunarYearDays(year)) {
+    offset -= lunarYearDays(year);
+    year++;
+  }
+  const leap = leapMonth(year);
+  let isLeap = false;
+  let month = 1;
+  while (month <= 12 && offset >= 0) {
+    let days;
+    if (leap > 0 && month === (leap + 1) && !isLeap) {
+      month--;
+      isLeap = true;
+      days = leapDays(year);
+    } else {
+      days = monthDays(year, month);
     }
+    if (offset < days) break;
+    offset -= days;
+    if (isLeap && month === leap) isLeap = false;
+    month++;
+  }
+  return { lunarYear: year, lunarMonth: month, lunarDay: offset + 1, isLeap };
+}
 
-    function getDayDoDont(truc, cungNgayName, specialFlags) {
-      let doList = [];
-      let dontList = [];
+function getHourChi(hour) {
+  const idx = Math.floor((hour + 1) / 2) % 12;
+  return DIA_CHI_GIO[idx];
+}
 
-      switch (truc.name) {
-        case "Kiến":
-          doList.push("Khởi động kế hoạch nhẹ, sắp xếp công việc, gặp gỡ trao đổi");
-          dontList.push("Động thổ lớn, đào bới, tranh tụng hoặc quyết định mạo hiểm");
-          break;
-        case "Trừ":
-          doList.push("Dọn dẹp, thanh lọc, tháo gỡ vướng mắc cũ, chữa bệnh/nghỉ ngơi");
-          dontList.push("Khai trương rầm rộ, dồn vốn lớn đầu tư mới");
-          break;
-        case "Mãn":
-          doList.push("Khai trương vừa tầm, giao dịch, thu nạp tài lộc, tổng kết số liệu");
-          dontList.push("Kiện tụng, tranh chấp, quyết định nóng vội thiếu kiểm chứng");
-          break;
-        case "Bình":
-          doList.push("Xử lý việc thường nhật, duy trì tiến độ, củng cố nội bộ");
-          dontList.push("Thay đổi đột ngột quy mô lớn hoặc đầu tư rủi ro cao");
-          break;
-        case "Định":
-          doList.push("Ký kết thỏa thuận, ổn định kế hoạch, chốt lịch trình rõ ràng");
-          dontList.push("Kiện cáo, xáo trộn nhân sự, khởi hành gấp gáp thiếu chuẩn bị");
-          break;
-        case "Chấp":
-          doList.push("Giữ gìn thành quả, kiểm tra chất lượng, làm việc theo quy trình");
-          dontList.push("Xuất hành đi xa dài ngày, mở rộng ồ ạt");
-          break;
-        case "Phá":
-          doList.push("Sửa chữa, tháo dỡ đồ cũ, làm việc độc lập và giữ bình tĩnh");
-          dontList.push("Khai trương, ký hợp đồng, cưới hỏi, xuất hành xa, tranh luận");
-          break;
-        case "Nguy":
-          doList.push("Làm việc nhẹ, rà soát an toàn, giữ nhịp chậm và chắc");
-          dontList.push("Leo cao, đi xa mạo hiểm, đặt cược tài chính lớn");
-          break;
-        case "Thành":
-          doList.push("Hoàn thiện dự án, khai trương, xuất hành, ký kết, cầu tài");
-          dontList.push("Chủ quan bỏ qua khâu kiểm tra chi tiết cuối cùng");
-          break;
-        case "Thu":
-          doList.push("Thu hồi công nợ, tổng kết, nhập kho, gom kết quả công việc");
-          dontList.push("Khởi sự dự án mới hoàn toàn hoặc chi tiêu dàn trải");
-          break;
-        case "Khai":
-          doList.push("Mở đầu hạng mục mới, trao đổi hợp tác, sắp xếp hướng đi mới");
-          dontList.push("Nóng vội ép tiến độ khi giấy tờ/thông tin chưa minh bạch");
-          break;
-        case "Bế":
-          doList.push("Nghỉ ngơi, lưu trữ tài liệu, bảo trì hệ thống, lập kế hoạch nội bộ");
-          dontList.push("Khai trương, xuất hành xa, khởi công hoặc mở rộng kinh doanh");
-          break;
-      }
+function pad(n) { return String(n).padStart(2, "0"); }
 
-      if (cungNgayName === "Xích Khẩu") {
-        dontList.push("Tranh cãi lời qua tiếng lại, ký giấy tờ mập mờ");
-      } else if (cungNgayName === "Không Vong") {
-        dontList.push("Đặt cọc lớn hoặc tin lời hứa suông chưa xác thực");
-      } else if (cungNgayName === "Lưu Niên") {
-        doList.push("Rà soát việc tồn đọng, kiên nhẫn theo sát từng đầu mối");
-      } else if (cungNgayName === "Đại An" || cungNgayName === "Tiểu Cát" || cungNgayName === "Tốc Hỷ") {
-        doList.push("Tận dụng giờ Hoàng đạo để trao đổi và xử lý việc chính");
-      }
+function toInputValue(dateObj) {
+  return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
+}
 
-      if (specialFlags.length > 0) {
-        dontList.unshift(`Ngày ${specialFlags.join(", ")} (${specialFlags.includes("Nguyệt Kỵ") ? "mùng 5, 14, 23" : "ngày kỵ dân gian"}): tránh khai trương lớn, xuất hành xa hoặc chốt việc trọng đại`);
-      }
+let lastCalcSnapshot = null;
 
-      return {
-        doText: doList.join("; "),
-        dontText: dontList.join("; ")
-      };
-    }
+function buildPromptText(mode, payload, question, dayHourEval, chiGio, cungThang, cungNgay, cungGio, relation) {
+  if (mode === "json") {
+    return JSON.stringify(payload, null, 2);
+  }
 
-    let currentMonthFilter = "all";
+  if (mode === "concise") {
+    return `Bạn là chuyên gia Lục Nhâm Tiểu Độn. Hãy luận giải NGẮN GỌN, THẲNG VÀO TRỌNG TÂM (tối đa 250 chữ) cho câu hỏi: "${question}".
+Không tự tính lại ngày Âm lịch hay đổi tên Cung kết quả.
 
-    function renderMonthCalendar(selectedDt, lunarSelected) {
-      const targetYear = lunarSelected.lunarYear;
-      const targetMonth = lunarSelected.lunarMonth;
-      const targetLeap = lunarSelected.isLeap;
+DỮ LIỆU QUẺ:
+${JSON.stringify(payload, null, 2)}
 
-      // Tìm mùng 1 của tháng âm lịch đang chọn
-      let cursor = new Date(selectedDt.getFullYear(), selectedDt.getMonth(), selectedDt.getDate(), 12, 0, 0);
-      while (true) {
-        const prev = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1, 12, 0, 0);
-        const pLunar = solarToLunar(prev);
-        if (pLunar.lunarYear === targetYear && pLunar.lunarMonth === targetMonth && pLunar.isLeap === targetLeap) {
-          cursor = prev;
-        } else {
-          break;
-        }
-      }
+CẤU TRÚC TRẢ LỜI NHANH:
+1. Chốt kết quả (Nên làm / Chờ / Tránh — mức độ thuận lợi %).
+2. Điểm mấu chốt từ 3 tầng (${cungThang.name} → ${cungNgay.name} → ${cungGio.name}) & Ngũ hành (${relation}).
+3. 3 gạch đầu dòng hành động cụ thể ngay lúc này (kèm khung giờ Hoàng đạo tốt nhất: ${dayHourEval.goodHoursList.slice(0, 3).join(", ")}).`;
+  }
 
-      const monthBranchIdx = (targetMonth + 1) % 12;
-      const todayReal = new Date();
-      const todayKey = `${todayReal.getFullYear()}-${todayReal.getMonth()}-${todayReal.getDate()}`;
-      const selKey = `${selectedDt.getFullYear()}-${selectedDt.getMonth()}-${selectedDt.getDate()}`;
-
-      const rowsHtml = [];
-      let firstSolar = "";
-      let lastSolar = "";
-
-      while (true) {
-        const cLunar = solarToLunar(cursor);
-        if (cLunar.lunarYear !== targetYear || cLunar.lunarMonth !== targetMonth || cLunar.isLeap !== targetLeap) {
-          break;
-        }
-
-        const solarFmt = `${pad(cursor.getDate())}/${pad(cursor.getMonth() + 1)}/${cursor.getFullYear()}`;
-        if (!firstSolar) firstSolar = solarFmt;
-        lastSolar = solarFmt;
-
-        const dcc = getDayCanChi(cursor);
-        const trucIdx = ((dcc.chiIdx - monthBranchIdx) % 12 + 12) % 12;
-        const truc = TWELVE_TRUC[trucIdx];
-        const cungNgayObj = LUC_NHAM_CUNG[((targetMonth + cLunar.lunarDay - 2) % 6 + 6) % 6];
-        const specialFlags = getLunarSpecialFlags(cLunar.lunarDay);
-        const advice = getDayDoDont(truc, cungNgayObj.name, specialFlags);
-
-        const isGoodDay = (truc.rating === "Rất tốt" || truc.rating === "Tốt") && specialFlags.length === 0 && !cungNgayObj.nature.includes("Đại Hung");
-        const isBadDay = truc.rating === "Xấu" || specialFlags.length > 0 || cungNgayObj.nature.includes("Đại Hung");
-
-        let includeRow = true;
-        if (currentMonthFilter === "good" && !isGoodDay) includeRow = false;
-        if (currentMonthFilter === "bad" && !isBadDay) includeRow = false;
-
-        if (includeRow) {
-          const hdShort = (HOANG_DAO_MAP[dcc.chiIdx] || []).map(i => DIA_CHI_GIO[i].name).join(", ");
-          const cKey = `${cursor.getFullYear()}-${cursor.getMonth()}-${cursor.getDate()}`;
-          const trClass = [
-            cKey === selKey ? "is-selected" : "",
-            cKey === todayKey ? "is-today" : ""
-          ].filter(Boolean).join(" ");
-
-          const badgeClass = truc.rating === "Xấu" ? "tag-bad" : (truc.rating.includes("tốt") || truc.rating === "Tốt" ? "tag-good" : "tag-mid");
-          const specialHtml = specialFlags.map(f => `<span class="tag-pill tag-warn">${f}</span>`).join("");
-
-          rowsHtml.push(`
-            <tr class="${trClass}">
-              <td><strong>${solarFmt}</strong><br><span style="color:var(--muted);font-size:0.75rem;">${WEEKDAY_VN[cursor.getDay()]}</span></td>
-              <td><strong>${pad(cLunar.lunarDay)}/${pad(cLunar.lunarMonth)}</strong>${cLunar.isLeap ? " (Nhuận)" : ""}</td>
-              <td>${dcc.full}<br><span style="color:var(--muted);font-size:0.75rem;">Hành ${dcc.element}</span></td>
-              <td><span class="tag-pill ${badgeClass}">Trực ${truc.name} (${truc.rating})</span>${specialHtml}</td>
-              <td>${cungNgayObj.name}<br><span style="color:var(--muted);font-size:0.75rem;">${cungNgayObj.nature.split(" ")[0]}</span></td>
-              <td>${hdShort}</td>
-              <td>
-                <div><strong style="color:#4ade80;">Nên:</strong> ${advice.doText}</div>
-                <div style="margin-top:3px;"><strong style="color:#f87171;">Tránh:</strong> ${advice.dontText}</div>
-              </td>
-            </tr>
-          `);
-        }
-
-        cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 12, 0, 0);
-      }
-
-      document.getElementById("monthTableTitle").textContent =
-        `4. Lịch Ngày Tốt Xấu Cụ Thể Trong Tháng ${targetMonth}${targetLeap ? " (Nhuận)" : ""} Âm Lịch (${firstSolar} – ${lastSolar})`;
-      document.getElementById("monthTableBody").innerHTML = rowsHtml.join("") ||
-        `<tr><td colspan="7" style="text-align:center;color:var(--muted);">Không có ngày nào khớp bộ lọc hiện tại.</td></tr>`;
-    }
-
-    function leapMonth(year) { return LUNAR_INFO[year - 1900] & 0xf; }
-    function leapDays(year) {
-      if (leapMonth(year)) return (LUNAR_INFO[year - 1900] & 0x10000) ? 30 : 29;
-      return 0;
-    }
-    function monthDays(year, month) {
-      return (LUNAR_INFO[year - 1900] & (0x10000 >> month)) ? 30 : 29;
-    }
-    function lunarYearDays(year) {
-      let total = 348;
-      for (let i = 1; i <= 12; i++) {
-        if (LUNAR_INFO[year - 1900] & (0x10000 >> i)) total += 1;
-      }
-      return total + leapDays(year);
-    }
-
-    function solarToLunar(dateObj) {
-      const calcDate = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate());
-      if (dateObj.getHours() >= 23) calcDate.setDate(calcDate.getDate() + 1);
-      const baseDate = new Date(1900, 0, 31);
-      let offset = Math.round((calcDate - baseDate) / 86400000);
-      if (offset < 0 || offset > 73382) {
-        return { lunarYear: 2026, lunarMonth: 10, lunarDay: 23, isLeap: false };
-      }
-      let year = 1900;
-      while (year <= 2100 && offset >= lunarYearDays(year)) {
-        offset -= lunarYearDays(year);
-        year++;
-      }
-      const leap = leapMonth(year);
-      let isLeap = false;
-      let month = 1;
-      while (month <= 12 && offset >= 0) {
-        let days;
-        if (leap > 0 && month === (leap + 1) && !isLeap) {
-          month--;
-          isLeap = true;
-          days = leapDays(year);
-        } else {
-          days = monthDays(year, month);
-        }
-        if (offset < days) break;
-        offset -= days;
-        if (isLeap && month === leap) isLeap = false;
-        month++;
-      }
-      return { lunarYear: year, lunarMonth: month, lunarDay: offset + 1, isLeap };
-    }
-
-    function getHourChi(hour) {
-      const idx = Math.floor((hour + 1) / 2) % 12;
-      return DIA_CHI_GIO[idx];
-    }
-
-    function pad(n) { return String(n).padStart(2, "0"); }
-
-    function toInputValue(dateObj) {
-      return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
-    }
-
-    function runCalculation() {
-      const val = document.getElementById("dtInput").value;
-      const dt = val ? new Date(val) : new Date();
-      const topic = document.getElementById("topicSelect").value;
-      const topicLabel = document.getElementById("topicSelect").selectedOptions[0].text;
-      const rawQuestion = document.getElementById("questionInput").value.trim();
-      const question = rawQuestion || `Phân tích chi tiết trường hợp "${topicLabel}" tại thời điểm hiện tại: có thuận lợi hay trở ngại gì, nên xử lý ra sao?`;
-
-      const lunar = solarToLunar(dt);
-      const chiGio = getHourChi(dt.getHours());
-
-      const m = lunar.lunarMonth;
-      const d = lunar.lunarDay;
-      const h = chiGio.index;
-
-      const cungThang = LUC_NHAM_CUNG[((m - 1) % 6 + 6) % 6];
-      const cungNgay  = LUC_NHAM_CUNG[((m + d - 2) % 6 + 6) % 6];
-      const cungGio   = LUC_NHAM_CUNG[((m + d + h - 3) % 6 + 6) % 6];
-
-      const elCung = cungGio.element;
-      const elGio  = chiGio.element;
-      const relation = elCung === elGio
-        ? "Tỷ hòa (Đồng hành - Khí vận ổn định, rõ nét)"
-        : (NGU_HANH_MAP[`${elCung}|${elGio}`] || "Bình hòa");
-
-      const solarStr = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
-      const lunarStr = `Ngày ${d} tháng ${m}${lunar.isLeap ? " (nhuận)" : ""} năm ${lunar.lunarYear}`;
-      const hourStr  = `Giờ ${chiGio.name} (${chiGio.range}) — Hành ${elGio}`;
-
-      document.getElementById("timeInfo").innerHTML = `
-        <div><strong>Dương lịch:</strong> ${solarStr}</div>
-        <div><strong>Âm lịch:</strong> ${lunarStr}</div>
-        <div><strong>Giờ bấm:</strong> ${hourStr}</div>
-      `;
-
-      document.getElementById("cungThang").textContent = cungThang.name;
-      document.getElementById("subThang").textContent  = `${cungThang.element} • ${cungThang.nature.split(" ")[0]}`;
-      document.getElementById("cungNgay").textContent  = cungNgay.name;
-      document.getElementById("subNgay").textContent   = `${cungNgay.element} • ${cungNgay.nature.split(" ")[0]}`;
-      document.getElementById("cungGio").textContent   = cungGio.name;
-      document.getElementById("subGio").textContent    = `${cungGio.element} • ${cungGio.nature.split(" ")[0]}`;
-
-      const dayCanChi = getDayCanChi(dt);
-      const dayHourEval = evaluateDayAndHour(m, dayCanChi, chiGio, cungGio, relation);
-      const yearCanChiStr = getYearCanChi(lunar.lunarYear);
-      const specialFlags = getLunarSpecialFlags(d);
-      const monthBranchIdx = (m + 1) % 12;
-      const trucIdx = ((dayCanChi.chiIdx - monthBranchIdx) % 12 + 12) % 12;
-      const trucObj = TWELVE_TRUC[trucIdx];
-      const todayAdvice = getDayDoDont(trucObj, cungNgay.name, specialFlags);
-
-      const weekdayName = WEEKDAY_VN[dt.getDay()];
-      document.getElementById("todayHeadline").textContent =
-        `Lịch Ngày Đang Xem: ${weekdayName}, ${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} (Dương) • Ngày ${d}/${m}/${lunar.lunarYear}${lunar.isLeap ? " Nhuận" : ""} (Âm - Năm ${yearCanChiStr})`;
-
-      const vClass = dayHourEval.dayVerdict.includes("Xấu") || specialFlags.length > 0 ? "tag-bad" : (dayHourEval.dayVerdict.includes("Tốt") ? "tag-good" : "tag-mid");
-      document.getElementById("todayTags").innerHTML =
-        `<span class="tag-pill ${vClass}">${dayHourEval.dayVerdict}</span> ` +
-        `<span class="tag-pill tag-mid">Trực ${trucObj.name} (${trucObj.rating})</span>` +
-        specialFlags.map(f => `<span class="tag-pill tag-warn">${f}</span>`).join("");
-
-      document.getElementById("todayMeta").innerHTML =
-        `<strong>Can Chi ngày:</strong> ${dayHourEval.dayCanChi} (Hành ${dayHourEval.dayElement}) • ` +
-        `<strong>Giờ đang chọn:</strong> ${hourStr} (${dayHourEval.hourZodiacLabel} — ${dayHourEval.hourVerdict}) • ` +
-        `<strong>Giờ Hoàng đạo:</strong> ${dayHourEval.goodHoursList.join(", ")}`;
-
-      document.getElementById("todayDoBox").innerHTML =
-        `<strong style="color:#4ade80;">Nên làm hôm nay:</strong> ${todayAdvice.doText}.`;
-      document.getElementById("todayDontBox").innerHTML =
-        `<strong style="color:#f87171;">Không nên làm hôm nay:</strong> ${todayAdvice.dontText}.`;
-
-      renderMonthCalendar(dt, lunar);
-      const ctxText = cungGio.contexts[topic] || cungGio.meaning;
-      const transitionNote = `${cungThang.name} (nền tảng) → ${cungNgay.name} (diễn biến) → ${cungGio.name} (kết quả chốt)`;
-
-      document.getElementById("detailBox").innerHTML = `
-        <div><strong>Mạch 3 tầng:</strong> ${transitionNote}</div>
-        <div><strong>Cung chốt hạ:</strong> ${cungGio.name} — <em>${cungGio.nature}</em></div>
-        <div><strong>Ngũ hành &amp; Tương tác:</strong> Cung hành ${elCung} | ${relation}</div>
-        <div><strong>Phương vị gợi ý:</strong> ${cungGio.direction}</div>
-        <div class="summary-note">${cungGio.summary}</div>
-        <div><strong>Tượng nổi bật (Cung Giờ):</strong> Nhịp ${cungGio.pace.toLowerCase()} • ${cungGio.tuong.bien_dong}</div>
-        <div><strong>Gợi ý theo loại tình huống (${topicLabel}):</strong> ${ctxText}</div>
-        <div><strong>Nguyên tắc ứng xử:</strong> ${cungGio.advice}</div>
-      `;
-
-      document.getElementById("goodBadBox").innerHTML = `
-        <div><strong>Đánh giá Ngày (${dayHourEval.dayCanChi} — Hành ${dayHourEval.dayElement}):</strong> <em>${dayHourEval.dayVerdict}</em> • Trực <strong>${dayHourEval.trucName}</strong> (${dayHourEval.trucRating})</div>
-        <div><strong>Lưu ý Trực ngày:</strong> ${dayHourEval.trucNote}</div>
-        <div><strong>Đánh giá Giờ đang chọn (${hourStr}):</strong> <em>${dayHourEval.hourVerdict}</em> (${dayHourEval.hourZodiacLabel})</div>
-        <div><strong>Giờ Hoàng đạo trong ngày:</strong> ${dayHourEval.goodHoursList.join(", ")}</div>
-      `;
-
-      const payload = {
-        system: "Luc_Nham_Tieu_Don_v2.3",
-        solar_datetime: solarStr,
-        lunar_date: lunarStr,
-        day_can_chi: `${dayHourEval.dayCanChi} (Hành ${dayHourEval.dayElement})`,
-        hour_chi: hourStr,
-        day_hour_evaluation: {
-          day_verdict: dayHourEval.dayVerdict,
-          truc_12: `${dayHourEval.trucName} (${dayHourEval.trucRating}) - ${dayHourEval.trucNote}`,
-          hour_verdict: `${dayHourEval.hourVerdict} (${dayHourEval.hourZodiacLabel})`,
-          hoang_dao_hours_in_day: dayHourEval.goodHoursList
-        },
-        reasoning_rules: {
-          layer_weights: "Thang = nền/môi trường kéo dài; Ngay = diễn biến/hành động trong ngày; Gio = trạng thái chốt/nhịp ngay lúc hỏi (trọng số cao nhất cho kết quả gần)",
-          five_elements_logic: "Cung sinh Gio = chủ động sinh lợi/tiêu hao lực; Gio sinh Cung = được thời thế/ngoại lực nâng đỡ; Cung khac Gio = chi phối nhưng tốn sức; Gio khac Cung = hoàn cảnh/đối phương gây sức ép ngược",
-          dynamics_check: "Đánh giá Tĩnh - Động - Hư - Thực (ví dụ: Tốc Hỷ nhanh nhưng dễ động quá hóa vội; Đại An chắc nhưng dễ trì/chậm; Không Vong dễ hụt hơi hoặc thiếu thực chất)"
-        },
-        progression: {
-          cung_thang_nen_tang: {
-            name: cungThang.name, element: cungThang.element, pace: cungThang.pace,
-            meaning: cungThang.meaning, tuong: cungThang.tuong
-          },
-          cung_ngay_dien_bien: {
-            name: cungNgay.name, element: cungNgay.element, pace: cungNgay.pace,
-            meaning: cungNgay.meaning, tuong: cungNgay.tuong
-          },
-          cung_gio_ket_qua: {
-            name: cungGio.name, element: cungGio.element, nature: cungGio.nature, pace: cungGio.pace,
-            meaning: cungGio.meaning, tuong: cungGio.tuong
-          }
-        },
-        ngu_hanh_cung_gio: {
-          cung_element: elCung,
-          hour_element: elGio,
-          interaction: relation
-        },
-        direction: cungGio.direction,
-        selected_topic: topicLabel,
-        topic_focus: TOPIC_ANGLES[topic] || TOPIC_ANGLES.tinh_huong_khac,
-        user_question: question
-      };
-
-      const promptText = `Bạn là chuyên gia luận giải thuật số phương Đông và Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm), suy luận theo hệ luật Ngũ hành, Trực ngày, Hoàng đạo/Hắc đạo, Tượng số và mạch diễn biến thực tế.
+  return `Bạn là chuyên gia luận giải thuật số phương Đông và Lục Nhâm Tiểu Độn (Tiểu Lục Nhâm), suy luận theo hệ luật Ngũ hành, Trực ngày, Hoàng đạo/Hắc đạo, Tượng số và mạch diễn biến thực tế.
 Tuyệt đối không tự tính lại ngày Âm lịch hay đổi tên Cung kết quả từ hệ thống. Không trả lời sáo rỗng, không phán một chiều tuyệt đối hay lặp lại một mẫu chung cho mọi câu hỏi.
 
 DỮ LIỆU QUẺ & LUẬT SUY LUẬN ĐÃ TÍNH (JSON):
@@ -1199,7 +1498,7 @@ ${JSON.stringify(payload, null, 2)}
 
 YÊU CẦU LUẬN GIẢI CHUYÊN SÂU CHO TÌNH HUỐNG CỤ THỂ NÀY:
 1. Kết luận trực tiếp: Trả lời thẳng vào câu hỏi "${question}" (ưu tiên ngữ cảnh thực tế của câu hỏi hơn nhãn chủ đề nếu có chênh lệch). Nêu rõ tình thế hiện tại đang nghiêng về thuận lợi, cản trở hay giằng co, kèm mức độ chắc chắn.
-2. Đánh giá Ngày & Giờ Tốt Xấu sát tình huống: Nhận xét ngày ${dayHourEval.dayCanChi} (${dayHourEval.dayVerdict}, Trực ${dayHourEval.trucName}) và giờ ${chiGio.name} (${dayHourEval.hourVerdict}, ${dayHourEval.hourZodiacLabel}) có hợp để làm việc này ngay không, hay nên chọn khung giờ Hoàng đạo nào trong danh sách (${dayHourEval.goodHoursList.join(", ")}) để giảm rủi ro.
+2. Đánh giá Ngày, Giờ & Tuổi sát tình huống: Nhận xét ngày ${dayHourEval.dayCanChi} (${dayHourEval.dayVerdict}, Trực ${dayHourEval.trucName}, Ngày ${dayHourEval.dayGod.name} - ${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})${payload.age_compatibility ? `, mức độ hợp/xung với tuổi người hỏi (${payload.age_compatibility})` : ""} và giờ ${chiGio.name} (${dayHourEval.hourVerdict}, ${dayHourEval.hourZodiacLabel}) có hợp để làm việc này ngay không, hay nên chọn khung giờ Hoàng đạo nào trong danh sách (${dayHourEval.goodHoursList.join(", ")}) để giảm rủi ro.
 3. Phân tích mạch chuyển biến 3 tầng: Giải thích sự dịch chuyển từ Tháng (${cungThang.name}) -> Ngày (${cungNgay.name}) -> Giờ (${cungGio.name}). Chỉ ra tầng nào đóng vai trò chi phối chính, nhịp độ nhanh/chậm/trễ/hư thực ra sao và có sự đảo chiều/đứt gãy nào giữa chừng không.
 4. Luận giải Ngũ hành & Phương vị: Phân tích tác động của quan hệ Ngũ hành (${relation}) và hướng/vị trí gợi ý (${cungGio.direction}) lên đúng sự việc đang hỏi (yếu tố nào đang sinh, hỗ trợ, gây sức ép hoặc cản trở).
 5. Bóc tách tượng & rủi ro theo tình huống:
@@ -1209,37 +1508,345 @@ YÊU CẦU LUẬN GIẢI CHUYÊN SÂU CHO TÌNH HUỐNG CỤ THỂ NÀY:
 6. Kịch bản & Hành động thực tế:
    - Kịch bản chính (xác suất cao nhất) & điều kiện để kịch bản đó xảy ra; kèm kịch bản phụ nếu có biến số đổi chiều
    - Các bước hành động cụ thể, thực tế nên làm ngay (nêu thứ tự ưu tiên, khung giờ nên thao tác và điểm cần kiểm chứng trước khi quyết định).`;
+}
 
-      document.getElementById("promptOutput").textContent = promptText;
-      document.getElementById("copyStatus").textContent = "";
+function runCalculation(animateHand = false) {
+  const val = document.getElementById("dtInput").value;
+  const dt = val ? new Date(val) : new Date();
+  const birthYearVal = parseInt(document.getElementById("birthYearInput").value, 10);
+  const promptMode = document.getElementById("promptModeSelect").value;
+  const topic = document.getElementById("topicSelect").value;
+  const topicLabel = document.getElementById("topicSelect").selectedOptions[0].text;
+  const rawQuestion = document.getElementById("questionInput").value.trim();
+  const question = rawQuestion || `Phân tích chi tiết trường hợp "${topicLabel}" tại thời điểm hiện tại: có thuận lợi hay trở ngại gì, nên xử lý ra sao?`;
+
+  const lunar = solarToLunar(dt);
+  const chiGio = getHourChi(dt.getHours());
+
+  const m = lunar.lunarMonth;
+  const d = lunar.lunarDay;
+  const h = chiGio.index;
+
+  const idxThang = ((m - 1) % 6 + 6) % 6;
+  const idxNgay  = ((m + d - 2) % 6 + 6) % 6;
+  const idxGio   = ((m + d + h - 3) % 6 + 6) % 6;
+
+  const cungThang = LUC_NHAM_CUNG[idxThang];
+  const cungNgay  = LUC_NHAM_CUNG[idxNgay];
+  const cungGio   = LUC_NHAM_CUNG[idxGio];
+
+  renderHandDiagram(idxThang, idxNgay, idxGio, animateHand);
+
+  const elCung = cungGio.element;
+  const elGio  = chiGio.element;
+  const relation = elCung === elGio
+    ? "Tỷ hòa (Đồng hành - Khí vận ổn định, rõ nét)"
+    : (NGU_HANH_MAP[`${elCung}|${elGio}`] || "Bình hòa");
+
+  const solarStr = `${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+  const lunarStr = `Ngày ${d} tháng ${m}${lunar.isLeap ? " (nhuận)" : ""} năm ${lunar.lunarYear}`;
+  const hourStr  = `Giờ ${chiGio.name} (${chiGio.range}) — Hành ${elGio}`;
+
+  const dayCanChi = getDayCanChi(dt);
+  const ageRel = getAgeRelation(birthYearVal, dayCanChi.chiIdx);
+
+  document.getElementById("timeInfo").innerHTML = `
+    <div><strong>Dương lịch:</strong> ${solarStr}</div>
+    <div><strong>Âm lịch:</strong> ${lunarStr} (${getYearCanChi(lunar.lunarYear)})</div>
+    <div><strong>Giờ bấm:</strong> ${hourStr}</div>
+    ${ageRel ? `<div><strong>Đối chiếu tuổi người xem:</strong> ${ageRel.label} với ngày ${dayCanChi.full}</div>` : ""}
+  `;
+
+  document.getElementById("cungThang").textContent = cungThang.name;
+  document.getElementById("subThang").textContent  = `${cungThang.element} • ${cungThang.nature.split(" ")[0]}`;
+  document.getElementById("cungNgay").textContent  = cungNgay.name;
+  document.getElementById("subNgay").textContent   = `${cungNgay.element} • ${cungNgay.nature.split(" ")[0]}`;
+  document.getElementById("cungGio").textContent   = cungGio.name;
+  document.getElementById("subGio").textContent    = `${cungGio.element} • ${cungGio.nature.split(" ")[0]}`;
+
+  const dayHourEval = evaluateDayAndHour(m, d, dayCanChi, chiGio, cungGio, relation);
+  const yearCanChiStr = getYearCanChi(lunar.lunarYear);
+  const specialFlags = getLunarSpecialFlags(d);
+  const monthBranchIdx = (m + 1) % 12;
+  const trucIdx = ((dayCanChi.chiIdx - monthBranchIdx) % 12 + 12) % 12;
+  const trucObj = TWELVE_TRUC[trucIdx];
+  const todayAdvice = getDayDoDont(trucObj, cungNgay.name, specialFlags, ageRel);
+
+  const weekdayName = WEEKDAY_VN[dt.getDay()];
+  document.getElementById("todayHeadline").textContent =
+    `Lịch Ngày Đang Xem: ${weekdayName}, ${pad(dt.getDate())}/${pad(dt.getMonth() + 1)}/${dt.getFullYear()} (Dương) • Ngày ${d}/${m}/${lunar.lunarYear}${lunar.isLeap ? " Nhuận" : ""} (Âm - Năm ${yearCanChiStr})`;
+
+  const vClass = dayHourEval.dayVerdict.includes("Xấu") || specialFlags.length > 0 ? "tag-bad" : (dayHourEval.dayVerdict.includes("Tốt") ? "tag-good" : "tag-mid");
+  const godBadgeClass = dayHourEval.dayGod.isHD ? "tag-info" : "tag-mid";
+  document.getElementById("todayTags").innerHTML =
+    `<span class="tag-pill ${vClass}">${dayHourEval.dayVerdict}</span> ` +
+    `<span class="tag-pill tag-mid">Trực ${trucObj.name} (${trucObj.rating})</span> ` +
+    `<span class="tag-pill ${godBadgeClass}">Ngày ${dayHourEval.dayGod.name} (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})</span>` +
+    (ageRel ? ` <span class="tag-pill ${ageRel.status === "xung" ? "tag-bad" : (ageRel.status === "hop" ? "tag-good" : "tag-mid")}">${ageRel.label}</span>` : "") +
+    specialFlags.map(f => `<span class="tag-pill tag-warn">${f}</span>`).join("");
+
+  document.getElementById("todayMeta").innerHTML =
+    `<strong>Can Chi ngày:</strong> ${dayHourEval.dayCanChi} (Hành ${dayHourEval.dayElement}) • ` +
+    `<strong>Giờ đang chọn:</strong> ${hourStr} (${dayHourEval.hourZodiacLabel} — ${dayHourEval.hourVerdict}) • ` +
+    `<strong>Giờ Hoàng đạo:</strong> ${dayHourEval.goodHoursList.join(", ")}`;
+
+  document.getElementById("todayDoBox").innerHTML =
+    `<strong style="color:#4ade80;">Nên làm hôm nay:</strong> ${todayAdvice.doText}.`;
+  document.getElementById("todayDontBox").innerHTML =
+    `<strong style="color:#f87171;">Không nên làm hôm nay:</strong> ${todayAdvice.dontText}.`;
+
+  renderMonthCalendar(dt, lunar, birthYearVal);
+
+  const ctxText = cungGio.contexts[topic] || cungGio.meaning;
+  const transitionNote = `${cungThang.name} (nền tảng) → ${cungNgay.name} (diễn biến) → ${cungGio.name} (kết quả chốt)`;
+
+  document.getElementById("detailBox").innerHTML = `
+    <div><strong>Mạch 3 tầng:</strong> ${transitionNote}</div>
+    <div><strong>Cung chốt hạ:</strong> ${cungGio.name} — <em>${cungGio.nature}</em></div>
+    <div><strong>Ngũ hành &amp; Tương tác:</strong> Cung hành ${elCung} | ${relation}</div>
+    <div><strong>Phương vị gợi ý:</strong> ${cungGio.direction}</div>
+    <div class="summary-note">${cungGio.summary}</div>
+    <div><strong>Tượng nổi bật (Cung Giờ):</strong> Nhịp ${cungGio.pace.toLowerCase()} • ${cungGio.tuong.bien_dong}</div>
+    <div><strong>Gợi ý theo loại tình huống (${topicLabel}):</strong> ${ctxText}</div>
+    <div><strong>Nguyên tắc ứng xử:</strong> ${cungGio.advice}</div>
+  `;
+
+  document.getElementById("goodBadBox").innerHTML = `
+    <div><strong>Đánh giá Ngày (${dayHourEval.dayCanChi} — Hành ${dayHourEval.dayElement}):</strong> <em>${dayHourEval.dayVerdict}</em> • Trực <strong>${dayHourEval.trucName}</strong> (${dayHourEval.trucRating}) • Ngày <strong>${dayHourEval.dayGod.name}</strong> (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})</div>
+    <div><strong>Lưu ý Trực ngày:</strong> ${dayHourEval.trucNote}</div>
+    <div><strong>Đánh giá Giờ đang chọn (${hourStr}):</strong> <em>${dayHourEval.hourVerdict}</em> (${dayHourEval.hourZodiacLabel})</div>
+    <div><strong>Giờ Hoàng đạo trong ngày:</strong> ${dayHourEval.goodHoursList.join(", ")}</div>
+  `;
+
+  const payload = {
+    system: "Luc_Nham_Tieu_Don_v3.0",
+    solar_datetime: solarStr,
+    lunar_date: lunarStr,
+    day_can_chi: `${dayHourEval.dayCanChi} (Hành ${dayHourEval.dayElement})`,
+    age_compatibility: ageRel ? ageRel.label : null,
+    hour_chi: hourStr,
+    day_hour_evaluation: {
+      day_verdict: dayHourEval.dayVerdict,
+      day_god: `${dayHourEval.dayGod.name} (${dayHourEval.dayGod.isHD ? "Hoàng đạo" : "Hắc đạo"})`,
+      truc_12: `${dayHourEval.trucName} (${dayHourEval.trucRating}) - ${dayHourEval.trucNote}`,
+      hour_verdict: `${dayHourEval.hourVerdict} (${dayHourEval.hourZodiacLabel})`,
+      hoang_dao_hours_in_day: dayHourEval.goodHoursList
+    },
+    reasoning_rules: {
+      layer_weights: "Thang = nền/môi trường kéo dài; Ngay = diễn biến/hành động trong ngày; Gio = trạng thái chốt/nhịp ngay lúc hỏi (trọng số cao nhất cho kết quả gần)",
+      five_elements_logic: "Cung sinh Gio = chủ động sinh lợi/tiêu hao lực; Gio sinh Cung = được thời thế/ngoại lực nâng đỡ; Cung khac Gio = chi phối nhưng tốn sức; Gio khac Cung = hoàn cảnh/đối phương gây sức ép ngược",
+      dynamics_check: "Đánh giá Tĩnh - Động - Hư - Thực (ví dụ: Tốc Hỷ nhanh nhưng dễ động quá hóa vội; Đại An chắc nhưng dễ trì/chậm; Không Vong dễ hụt hơi hoặc thiếu thực chất)"
+    },
+    progression: {
+      cung_thang_nen_tang: {
+        name: cungThang.name, element: cungThang.element, pace: cungThang.pace,
+        meaning: cungThang.meaning, tuong: cungThang.tuong
+      },
+      cung_ngay_dien_bien: {
+        name: cungNgay.name, element: cungNgay.element, pace: cungNgay.pace,
+        meaning: cungNgay.meaning, tuong: cungNgay.tuong
+      },
+      cung_gio_ket_qua: {
+        name: cungGio.name, element: cungGio.element, nature: cungGio.nature, pace: cungGio.pace,
+        meaning: cungGio.meaning, tuong: cungGio.tuong
+      }
+    },
+    ngu_hanh_cung_gio: {
+      cung_element: elCung,
+      hour_element: elGio,
+      interaction: relation
+    },
+    direction: cungGio.direction,
+    selected_topic: topicLabel,
+    topic_focus: TOPIC_ANGLES[topic] || TOPIC_ANGLES.tinh_huong_khac,
+    user_question: question
+  };
+
+  document.getElementById("promptOutput").textContent =
+    buildPromptText(promptMode, payload, question, dayHourEval, chiGio, cungThang, cungNgay, cungGio, relation);
+  document.getElementById("copyStatus").textContent = "";
+
+  lastCalcSnapshot = {
+    id: Date.now(),
+    solarStr,
+    lunarStr,
+    hourStr,
+    topicLabel,
+    question,
+    progressionStr: `${cungThang.name} → ${cungNgay.name} → ${cungGio.name}`,
+    cungGioName: cungGio.name,
+    cungGioNature: cungGio.nature,
+    outcomeNote: ""
+  };
+}
+
+// --- Điều hướng tháng Âm lịch ---
+function shiftLunarMonth(delta) {
+  const val = document.getElementById("dtInput").value;
+  const dt = val ? new Date(val) : new Date();
+  const curLunar = solarToLunar(dt);
+  let cursor = new Date(dt.getFullYear(), dt.getMonth(), dt.getDate(), dt.getHours(), dt.getMinutes());
+  const step = delta > 0 ? 1 : -1;
+
+  for (let i = 0; i < 65; i++) {
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + step, dt.getHours(), dt.getMinutes());
+    const l = solarToLunar(cursor);
+    if (l.lunarMonth !== curLunar.lunarMonth || l.isLeap !== curLunar.isLeap || l.lunarYear !== curLunar.lunarYear) {
+      // Nếu lùi về tháng trước, nhảy về mùng 1 của tháng trước cho gọn
+      if (delta < 0) {
+        while (true) {
+          const prev = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() - 1, dt.getHours(), dt.getMinutes());
+          const pl = solarToLunar(prev);
+          if (pl.lunarMonth === l.lunarMonth && pl.isLeap === l.isLeap && pl.lunarYear === l.lunarYear) {
+            cursor = prev;
+          } else {
+            break;
+          }
+        }
+      }
+      document.getElementById("dtInput").value = toInputValue(cursor);
+      runCalculation(false);
+      return;
     }
+  }
+}
 
-    document.getElementById("btnCalc").addEventListener("click", runCalculation);
-    document.getElementById("btnNow").addEventListener("click", () => {
-      document.getElementById("dtInput").value = toInputValue(new Date());
-      runCalculation();
-    });
+// --- Nhật ký quẻ (LocalStorage) ---
+const LOG_STORAGE_KEY = "luc_nham_tieu_don_logs_v3";
 
-    document.querySelectorAll(".filter-btn").forEach(btn => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMonthFilter = btn.dataset.filter;
-        runCalculation();
-      });
+function getSavedLogs() {
+  try {
+    return JSON.parse(localStorage.getItem(LOG_STORAGE_KEY) || "[]");
+  } catch (e) {
+    return [];
+  }
+}
+
+function saveLogs(logs) {
+  localStorage.setItem(LOG_STORAGE_KEY, JSON.stringify(logs));
+}
+
+function renderHistoryList() {
+  const container = document.getElementById("historyList");
+  const logs = getSavedLogs();
+  if (logs.length === 0) {
+    container.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">Chưa có quẻ nào được lưu. Bấm <strong>"Lưu Vào Nhật Ký"</strong> ở mục 1 để lưu lại quẻ hiện tại.</div>`;
+    return;
+  }
+
+  container.innerHTML = logs.map((item, idx) => `
+    <div class="history-item">
+      <div class="history-top">
+        <div>
+          <strong style="color:var(--accent);">${item.progressionStr}</strong>
+          <span class="tag-pill tag-mid">${item.cungGioNature}</span>
+          <span style="color:var(--muted);font-size:0.78rem;margin-left:6px;">${item.solarStr} (${item.lunarStr})</span>
+        </div>
+        <button type="button" class="btn-mini" data-del-idx="${idx}" style="color:#f87171;">Xóa</button>
+      </div>
+      <div><strong>Chủ đề:</strong> ${item.topicLabel}</div>
+      <div><strong>Câu hỏi:</strong> ${item.question}</div>
+      <div class="history-note-row">
+        <input type="text" data-note-idx="${idx}" value="${(item.outcomeNote || "").replace(/"/g, "&quot;")}" placeholder="Ghi chú kết quả thực tế sau khi sự việc diễn ra..." />
+        <button type="button" class="btn-secondary btn-sm" data-save-note="${idx}">Lưu ghi chú</button>
+      </div>
+    </div>
+  `).join("");
+
+  container.querySelectorAll("[data-del-idx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const logs = getSavedLogs();
+      logs.splice(Number(btn.dataset.delIdx), 1);
+      saveLogs(logs);
+      renderHistoryList();
     });
-    document.getElementById("btnCopy").addEventListener("click", async () => {
-      const txt = document.getElementById("promptOutput").textContent;
-      try {
-        await navigator.clipboard.writeText(txt);
-        document.getElementById("copyStatus").textContent = "Đã copy!";
-      } catch (e) {
-        document.getElementById("copyStatus").textContent = "Hãy bôi đen & Ctrl+C";
+  });
+
+  container.querySelectorAll("[data-save-note]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.saveNote);
+      const input = container.querySelector(`[data-note-idx="${idx}"]`);
+      const logs = getSavedLogs();
+      if (logs[idx] && input) {
+        logs[idx].outcomeNote = input.value.trim();
+        saveLogs(logs);
+        btn.textContent = "Đã lưu!";
+        setTimeout(() => { btn.textContent = "Lưu ghi chú"; }, 1200);
       }
     });
+  });
+}
 
-    document.getElementById("dtInput").value = toInputValue(new Date());
-    runCalculation();
+// Event bindings
+document.getElementById("btnCalc").addEventListener("click", () => runCalculation(true));
+document.getElementById("btnReplayAnim").addEventListener("click", () => runCalculation(true));
+document.getElementById("btnNow").addEventListener("click", () => {
+  document.getElementById("dtInput").value = toInputValue(new Date());
+  runCalculation(true);
+});
+document.getElementById("birthYearInput").addEventListener("change", () => runCalculation(false));
+document.getElementById("promptModeSelect").addEventListener("change", () => runCalculation(false));
+
+document.getElementById("btnPrevMonth").addEventListener("click", () => shiftLunarMonth(-1));
+document.getElementById("btnNextMonth").addEventListener("click", () => shiftLunarMonth(1));
+document.getElementById("btnThisMonth").addEventListener("click", () => {
+  document.getElementById("dtInput").value = toInputValue(new Date());
+  runCalculation(false);
+});
+
+document.getElementById("btnSaveLog").addEventListener("click", () => {
+  runCalculation(false);
+  if (!lastCalcSnapshot) return;
+  const logs = getSavedLogs();
+  logs.unshift({ ...lastCalcSnapshot, id: Date.now() });
+  saveLogs(logs.slice(0, 50));
+  renderHistoryList();
+  const btn = document.getElementById("btnSaveLog");
+  btn.textContent = "Đã lưu quẻ!";
+  setTimeout(() => { btn.textContent = "Lưu Vào Nhật Ký"; }, 1200);
+});
+
+document.getElementById("btnExportLogs").addEventListener("click", () => {
+  const logs = getSavedLogs();
+  const blob = new Blob([JSON.stringify(logs, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "nhat-ky-luc-nham-tieu-don.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+document.getElementById("btnClearLogs").addEventListener("click", () => {
+  if (confirm("Xóa toàn bộ nhật ký quẻ đã lưu trên trình duyệt?")) {
+    saveLogs([]);
+    renderHistoryList();
+  }
+});
+
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentMonthFilter = btn.dataset.filter;
+    runCalculation(false);
+  });
+});
+
+document.getElementById("btnCopy").addEventListener("click", async () => {
+  const txt = document.getElementById("promptOutput").textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    document.getElementById("copyStatus").textContent = "Đã copy!";
+  } catch (e) {
+    document.getElementById("copyStatus").textContent = "Hãy bôi đen & Ctrl+C";
+  }
+});
+
+// Khởi tạo
+document.getElementById("dtInput").value = toInputValue(new Date());
+renderHistoryList();
+runCalculation(false);
   </script>
 </body>
 </html>
