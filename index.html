@@ -788,7 +788,10 @@ table.month-table tr.is-today td:first-child::after {
   gap: 16px;
   padding: 24px;
   overflow: hidden;
-  transition: opacity 0.36s ease-out, visibility 0.36s ease-out;
+  opacity: 1;
+  visibility: visible;
+  will-change: opacity;
+  transition: opacity 0.6s cubic-bezier(0.25, 0.8, 0.25, 1), visibility 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .splash-backdrop {
@@ -796,7 +799,9 @@ table.month-table tr.is-today td:first-child::after {
   inset: 0;
   z-index: -1;
   background: radial-gradient(circle at 50% 42%, #222b42 0%, #0f1117 74%);
-  transition: opacity 0.44s cubic-bezier(0.2, 0.85, 0.3, 1);
+  opacity: 1;
+  will-change: opacity;
+  transition: opacity 0.72s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 #splashScreen.phase-split .splash-backdrop {
@@ -824,67 +829,74 @@ table.month-table tr.is-today td:first-child::after {
   border: 2px solid rgba(229, 181, 92, 0.45);
   box-shadow: 0 0 32px rgba(229, 181, 92, 0.22);
   opacity: 0.72;
-  transform: scale(0.96);
-  transition: opacity 0.35s ease-out, transform 0.42s cubic-bezier(0.2, 0.85, 0.3, 1), box-shadow 0.35s ease-out;
+  transform: scale(0.95) translateZ(0);
+  will-change: transform, opacity;
+  transition: opacity 0.65s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 #splashScreen.phase-taiji .splash-ring,
 #splashScreen.phase-split .splash-ring {
   opacity: 1;
-  transform: scale(1.05);
-  box-shadow: 0 0 44px rgba(229, 181, 92, 0.45);
+  transform: scale(1.04) translateZ(0);
 }
 
 .splash-taiji-svg {
   width: 128px;
   height: 128px;
   overflow: visible;
-  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.6));
-  transform-origin: 50% 50%;
+  filter: drop-shadow(0 12px 28px rgba(0, 0, 0, 0.58));
+  transform: translateZ(0);
+  will-change: transform;
 }
 
 .splash-yinyang-core {
   transform-origin: 0px 0px;
-  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: rotate(0deg) translateZ(0);
+  will-change: transform;
+  transition: transform 1.25s cubic-bezier(0.22, 0.85, 0.32, 1);
 }
 
 #splashScreen.phase-spin .splash-yinyang-core {
-  transform: rotate(360deg);
+  transform: rotate(360deg) translateZ(0);
 }
 
 #splashScreen.phase-taiji .splash-yinyang-core,
 #splashScreen.phase-split .splash-yinyang-core {
-  transform: rotate(540deg);
-  transition: transform 0.36s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transform: rotate(540deg) translateZ(0);
+  transition: transform 0.7s cubic-bezier(0.22, 0.85, 0.32, 1);
 }
 
 .splash-outer-aura {
-  opacity: 0.25;
+  opacity: 0.28;
   transform-origin: 0px 0px;
-  transform: scale(0.9);
-  transition: opacity 0.34s ease-out, transform 0.42s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transform: scale(0.92) translateZ(0);
+  will-change: transform, opacity;
+  transition: opacity 0.65s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.75s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 #splashScreen.phase-taiji .splash-outer-aura,
 #splashScreen.phase-split .splash-outer-aura {
   opacity: 1;
-  transform: scale(1);
+  transform: scale(1) translateZ(0);
 }
 
 .splash-half-yang,
 .splash-half-yin {
   transform-box: fill-box;
   transform-origin: center;
-  transition: transform 0.52s cubic-bezier(0.18, 0.9, 0.25, 1), opacity 0.42s ease-out;
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+  will-change: transform, opacity;
+  transition: transform 0.85s cubic-bezier(0.22, 0.85, 0.28, 1), opacity 0.7s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 #splashScreen.phase-split .splash-half-yang {
-  transform: translate(-124px, 0px) scale(0.9);
+  transform: translate3d(-120px, 0, 0) scale(0.92);
   opacity: 0;
 }
 
 #splashScreen.phase-split .splash-half-yin {
-  transform: translate(124px, 0px) scale(0.9);
+  transform: translate3d(120px, 0, 0) scale(0.92);
   opacity: 0;
 }
 
@@ -892,8 +904,8 @@ table.month-table tr.is-today td:first-child::after {
 #splashScreen.phase-split .splash-ring,
 #splashScreen.phase-split .splash-meta {
   opacity: 0;
-  transform: scale(1.06);
-  transition: opacity 0.34s ease-out, transform 0.44s cubic-bezier(0.2, 0.85, 0.3, 1);
+  transform: scale(1.05) translateZ(0);
+  transition: opacity 0.6s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.72s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .splash-meta {
@@ -901,7 +913,9 @@ table.month-table tr.is-today td:first-child::after {
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  transition: opacity 0.3s ease-out, transform 0.34s ease-out;
+  transform: translateZ(0);
+  will-change: transform, opacity;
+  transition: opacity 0.55s cubic-bezier(0.25, 0.8, 0.25, 1), transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .splash-title {
@@ -1675,7 +1689,7 @@ function renderHandDiagram(idxThang, idxNgay, idxGio, animate = false) {
       animTimer = null;
       setTimeout(() => nodes.forEach(n => n.classList.remove("active-step")), 900);
     }
-  }, 850);
+  }, 1050);
 }
 
 function renderMonthCalendar(selectedDt, lunarSelected, birthYear) {
@@ -2293,15 +2307,15 @@ function shiftLunarMonth(delta) {
       if (finished) return;
       setStatus("Thái Cực Đồ hiện rõ...");
       splash.classList.add("phase-taiji");
-    }, 620);
+    }, 1150);
 
     setTimeout(() => {
       if (finished) return;
       setStatus("Tách Âm Dương — Khai mở giao diện...");
       splash.classList.add("phase-split");
-    }, 1020);
+    }, 1850);
 
-    setTimeout(finishSplash, 1540);
+    setTimeout(finishSplash, 2650);
   }
 
   requestAnimationFrame(() => {
